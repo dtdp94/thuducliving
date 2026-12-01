@@ -4,15 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thủ Đức Living | Cho Thuê Căn Hộ & Khu Đô Thị Cao Cấp</title>
-    <!-- Font chữ hiện đại từ Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
     <script>
         tailwind.config = {
             theme: {
@@ -43,7 +39,7 @@
         .type-pill.active { background-color: #14261C; color: #F9F8F6; border-color: #14261C; }
     </style>
 </head>
-<body class="antialiased selection:bg-brand-accent selection:text-white">
+<body class="antialiased selection:bg-brand-accent selection:text-white flex flex-col min-h-screen">
 
     <!-- Navbar -->
     <nav class="fixed w-full top-0 z-40 glass-nav border-b border-brand-dark/10">
@@ -69,7 +65,7 @@
     </nav>
 
     <!-- Hero Section -->
-    <header class="pt-32 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+    <header class="pt-32 pb-16 px-4 sm:px-6 max-w-6xl mx-auto w-full">
         <div class="max-w-3xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-light text-brand-dark text-xs font-semibold uppercase tracking-wider mb-6">
                 <span class="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span>
@@ -107,9 +103,8 @@
     </header>
 
     <!-- KHU VỰC ADMIN (Form đăng tin chuẩn phong cách Chợ Tốt) -->
-    <section id="admin-panel" class="hidden max-w-4xl mx-auto px-4 sm:px-6 mb-20">
+    <section id="admin-panel" class="hidden max-w-4xl mx-auto px-4 sm:px-6 mb-20 w-full">
         <div class="bg-white rounded-3xl border border-brand-dark/15 shadow-xl overflow-hidden">
-            <!-- Header Admin -->
             <div class="bg-brand-dark text-brand-cream px-6 sm:px-8 py-5 flex items-center justify-between">
                 <div>
                     <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Chế độ Quản trị viên</span>
@@ -128,10 +123,10 @@
                         <button type="button" data-val="Căn hộ/Chung cư" class="type-pill active flex items-center gap-2 px-4 py-2.5 rounded-full border border-brand-dark/20 text-sm font-medium transition cursor-pointer">
                             <i data-lucide="building-2" class="w-4 h-4"></i> Căn hộ/Chung cư
                         </button>
-                        <button type="button" data-val="Căn hộ dịch vụ / Studio" class="type-pill flex items-center gap-2 px-4 py-2.5 rounded-full border border-brand-dark/20 text-sm font-medium transition cursor-pointer">
+                        <button type="button" data-val="Studio / CHDV" class="type-pill flex items-center gap-2 px-4 py-2.5 rounded-full border border-brand-dark/20 text-sm font-medium transition cursor-pointer">
                             <i data-lucide="bed-single" class="w-4 h-4"></i> Studio / CHDV
                         </button>
-                        <button type="button" data-val="Duplex / Penthouse" class="type-pill flex items-center gap-2 px-4 py-2.5 rounded-full border border-brand-dark/20 text-sm font-medium transition cursor-pointer">
+                        <button type="button" data-val="Duplex" class="type-pill flex items-center gap-2 px-4 py-2.5 rounded-full border border-brand-dark/20 text-sm font-medium transition cursor-pointer">
                             <i data-lucide="layers" class="w-4 h-4"></i> Duplex
                         </button>
                         <button type="button" data-val="Nhà phố / Biệt thự" class="type-pill flex items-center gap-2 px-4 py-2.5 rounded-full border border-brand-dark/20 text-sm font-medium transition cursor-pointer">
@@ -144,7 +139,6 @@
                 <!-- 2. Vị trí bất động sản -->
                 <div class="pb-6 border-b border-brand-dark/10 space-y-4">
                     <h3 class="font-bold text-base text-brand-dark">Vị trí bất động sản</h3>
-                    
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Tên tòa nhà / Khu dân cư / Dự án</label>
@@ -180,7 +174,6 @@
                 <!-- 3. Đặc điểm bất động sản -->
                 <div class="pb-6 border-b border-brand-dark/10 space-y-4">
                     <h3 class="font-bold text-base text-brand-dark">Đặc điểm bất động sản</h3>
-                    
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Diện tích (m²) <span class="text-red-500">*</span></label>
@@ -254,9 +247,8 @@
                 <!-- 4. Nội dung tin đăng & Hình ảnh -->
                 <div class="space-y-4">
                     <h3 class="font-bold text-base text-brand-dark">Nội dung tin đăng & Hình ảnh</h3>
-
                     <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
-                        <label class="block text-xs font-bold text-brand-dark">Hình ảnh thực tế (Dán link ảnh từ Imgur / Postimages / Google Drive...) <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-brand-dark">Hình ảnh thực tế (Dán link ảnh từ Postimages / Imgur...) <span class="text-red-500">*</span></label>
                         <input type="url" id="prop-image" required placeholder="Link ảnh bìa chính (Bắt buộc) *" class="w-full px-4 py-2.5 rounded-xl bg-white border border-brand-dark/20 text-sm focus:outline-none focus:border-brand-dark">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <input type="url" id="prop-image-2" placeholder="Link ảnh phụ 2 (Không bắt buộc)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-brand-dark/20 text-sm focus:outline-none focus:border-brand-dark">
@@ -290,7 +282,7 @@
                     </div>
                 </div>
 
-                <!-- Nút hành động (Xem trước & Đăng tin) -->
+                <!-- Nút hành động -->
                 <div class="pt-4 grid grid-cols-2 gap-4">
                     <button type="button" id="btn-preview-prop" class="py-3.5 px-6 rounded-2xl bg-brand-light hover:bg-brand-dark/10 text-brand-dark font-bold text-sm transition cursor-pointer">
                         Xem trước
@@ -304,16 +296,13 @@
     </section>
 
     <!-- Danh sách Căn hộ (Grid) -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-24 flex-1 w-full">
         <div id="loading-state" class="text-center py-20">
             <div class="inline-block w-8 h-8 border-4 border-brand-dark/20 border-t-brand-dark rounded-full animate-spin mb-3"></div>
             <p class="text-sm text-brand-dark/60">Đang tải danh sách không gian sống...</p>
         </div>
 
-        <div id="empty-state" class="hidden text-center py-20 bg-white rounded-3xl border border-brand-dark/10">
+        <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-brand-dark/10">
             <i data-lucide="home" class="w-12 h-12 mx-auto text-brand-dark/30 mb-3"></i>
             <h3 class="font-serif text-xl font-bold text-brand-dark">Chưa có căn trống ở mức giá này</h3>
-            <p class="text-sm text-brand-dark/60 mt-1">Anh/chị vui lòng chọn khoảng giá khác hoặc nhắn Zalo để em gửi thêm căn mới về nhé.</p>
-        </div>
-
-        <div id="property-grid" class="grid grid-cols-1 md:grid
+            <p class="text-sm text-brand-dark/60 mt-1">Anh/chị vui lòng chọn khoảng giá khác hoặc nhắn
