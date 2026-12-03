@@ -32,31 +32,42 @@
     </script>
     <style>
         body { background-color: #F9F8F6; color: #14261C; scroll-behavior: smooth; }
-        .glass-nav { background: rgba(249, 248, 246, 0.85); backdrop-filter: blur(12px); }
+        .glass-nav { background: rgba(249, 248, 246, 0.88); backdrop-filter: blur(12px); }
         .card-hover { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
         .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -15px rgba(20, 38, 28, 0.12); }
-        .filter-btn.active { background-color: #14261C; color: #F9F8F6; border-color: #14261C; }
+        .filter-btn.active, .cat-filter-btn.active { background-color: #14261C; color: #F9F8F6; border-color: #14261C; }
         .type-pill.active { background-color: #14261C; color: #F9F8F6; border-color: #14261C; }
+        /* Custom scrollbar nhẹ nhàng */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F9F8F6; }
+        ::-webkit-scrollbar-thumb { background: #D1CBC1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #14261C; }
     </style>
 </head>
 <body class="antialiased selection:bg-brand-accent selection:text-white flex flex-col min-h-screen">
 
     <!-- Navbar -->
     <nav class="fixed w-full top-0 z-40 glass-nav border-b border-brand-dark/10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-            <a href="#" class="flex items-center gap-2.5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-2">
+            <a href="#" class="flex items-center gap-2.5 shrink-0">
                 <div class="w-9 h-9 rounded-xl bg-brand-dark text-brand-cream flex items-center justify-center font-serif font-bold text-xl">T</div>
                 <div>
-                    <span class="font-serif font-bold text-xl tracking-tight block leading-none">Thủ Đức Living</span>
-                    <span class="text-[11px] uppercase tracking-widest text-brand-dark/60 font-medium">Curated Living Spaces</span>
+                    <span class="font-serif font-bold text-lg sm:text-xl tracking-tight block leading-none">Thủ Đức Living</span>
+                    <span class="text-[10px] sm:text-[11px] uppercase tracking-widest text-brand-dark/60 font-medium">Curated Living Spaces</span>
                 </div>
             </a>
-            <div class="flex items-center gap-3">
-                <a href="tel:0867065994" id="header-phone" class="hidden sm:flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full border border-brand-dark/20 hover:bg-brand-dark hover:text-white transition">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Nút Yêu thích -->
+                <button id="open-saved-modal" class="relative flex items-center gap-1.5 text-sm font-medium px-3 sm:px-3.5 py-2 rounded-full border border-brand-dark/20 hover:bg-brand-light transition cursor-pointer" title="Danh sách căn đã lưu">
+                    <i data-lucide="heart" class="w-4 h-4 text-brand-accent"></i>
+                    <span class="hidden md:inline">Đã lưu</span>
+                    <span id="saved-count-badge" class="text-xs font-bold bg-brand-dark text-brand-cream px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+                <a href="tel:0867065994" id="header-phone" class="hidden lg:flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full border border-brand-dark/20 hover:bg-brand-dark hover:text-white transition">
                     <i data-lucide="phone" class="w-4 h-4"></i>
                     <span>0867 065 994</span>
                 </a>
-                <a href="https://zalo.me/0867065994" id="header-zalo" target="_blank" class="flex items-center gap-2 text-sm font-medium px-4 py-2.5 rounded-full bg-brand-accent text-white hover:bg-brand-accent/90 transition shadow-sm">
+                <a href="https://zalo.me/0867065994" id="header-zalo" target="_blank" class="flex items-center gap-2 text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-2.5 rounded-full bg-brand-accent text-white hover:bg-brand-accent/90 transition shadow-sm">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                     <span>Tư vấn Zalo</span>
                 </a>
@@ -65,7 +76,7 @@
     </nav>
 
     <!-- Hero Section -->
-    <header class="pt-32 pb-16 px-4 sm:px-6 max-w-6xl mx-auto w-full">
+    <header class="pt-32 pb-12 px-4 sm:px-6 max-w-6xl mx-auto w-full">
         <div class="max-w-3xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-light text-brand-dark text-xs font-semibold uppercase tracking-wider mb-6">
                 <span class="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span>
@@ -80,24 +91,50 @@
             </p>
         </div>
 
-        <!-- Bộ lọc theo giá -->
-        <div class="mt-10 pt-8 border-t border-brand-dark/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <span class="text-sm font-semibold uppercase tracking-wider text-brand-dark/60 flex items-center gap-2">
-                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Lọc theo ngân sách:
-            </span>
-            <div class="flex flex-wrap gap-2.5" id="filter-container">
-                <button data-filter="all" class="filter-btn active px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 transition cursor-pointer">
-                    Tất cả sản phẩm
-                </button>
-                <button data-filter="under5" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 hover:border-brand-dark transition cursor-pointer">
-                    Dưới 5 triệu
-                </button>
-                <button data-filter="5to10" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 hover:border-brand-dark transition cursor-pointer">
-                    Từ 5 - 10 triệu
-                </button>
-                <button data-filter="over10" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 hover:border-brand-dark transition cursor-pointer">
-                    Trên 10 triệu
-                </button>
+        <!-- Thanh Tìm kiếm & Bộ lọc nâng cao -->
+        <div class="mt-10 pt-8 border-t border-brand-dark/10 space-y-5">
+            <!-- Hàng 1: Ô tìm kiếm + Loại hình + Chỉ hiện phòng trống -->
+            <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-brand-dark/40 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Tìm theo dự án, đường, phường (VD: Thảo Điền, Lakeview...)" class="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-brand-dark/15 text-sm focus:outline-none focus:border-brand-dark transition">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="category-filter" class="px-4 py-2.5 rounded-full bg-white border border-brand-dark/15 text-sm font-medium text-brand-dark focus:outline-none focus:border-brand-dark cursor-pointer">
+                        <option value="all">Tất cả loại hình</option>
+                        <option value="Căn hộ/Chung cư">Căn hộ/Chung cư</option>
+                        <option value="Studio / CHDV">Studio / CHDV</option>
+                        <option value="Duplex">Duplex</option>
+                        <option value="Nhà phố / Biệt thự">Nhà phố / Biệt thự</option>
+                    </select>
+
+                    <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-brand-dark/15 text-sm font-medium text-brand-dark cursor-pointer select-none hover:border-brand-dark transition">
+                        <input type="checkbox" id="available-only-checkbox" class="rounded accent-brand-dark w-4 h-4 cursor-pointer">
+                        <span>Chỉ hiện căn còn trống</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Hàng 2: Bộ lọc theo ngân sách (giữ nguyên phong cách bản cũ) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <span class="text-sm font-semibold uppercase tracking-wider text-brand-dark/60 flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Lọc theo ngân sách:
+                </span>
+                <div class="flex flex-wrap gap-2.5" id="filter-container">
+                    <button data-filter="all" class="filter-btn active px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 transition cursor-pointer">
+                        Tất cả sản phẩm
+                    </button>
+                    <button data-filter="under5" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 hover:border-brand-dark transition cursor-pointer">
+                        Dưới 5 triệu
+                    </button>
+                    <button data-filter="5to10" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 hover:border-brand-dark transition cursor-pointer">
+                        Từ 5 - 10 triệu
+                    </button>
+                    <button data-filter="over10" class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium border border-brand-dark/20 hover:border-brand-dark transition cursor-pointer">
+                        Trên 10 triệu
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -248,7 +285,6 @@
                 <div class="space-y-5">
                     <h3 class="font-bold text-base text-brand-dark">Nội dung tin đăng</h3>
 
-                    <!-- Khung upload kiểu Chợ Tốt -->
                     <div>
                         <label class="block text-sm font-medium text-brand-dark mb-2">Hình ảnh & Video thực tế <span class="text-red-500">*</span> <span class="text-xs font-normal text-brand-dark/60">(Tấm ảnh đầu tiên sẽ làm ảnh bìa)</span></label>
                         
@@ -261,13 +297,11 @@
                             <input type="file" id="media-file-input" multiple accept="image/*,video/*" class="hidden">
                         </label>
 
-                        <!-- Thanh trạng thái upload -->
                         <div id="upload-status" class="hidden mt-3 p-3 rounded-xl bg-brand-light/70 text-xs font-medium text-brand-dark flex items-center gap-2">
                             <div class="w-4 h-4 border-2 border-brand-dark/30 border-t-brand-dark rounded-full animate-spin"></div>
                             <span id="upload-status-text">Đang tải file lên đám mây...</span>
                         </div>
 
-                        <!-- Danh sách xem trước ảnh & video đã tải lên -->
                         <div id="uploaded-media-preview" class="mt-3 grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
                     </div>
 
@@ -319,12 +353,26 @@
 
         <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-brand-dark/10">
             <i data-lucide="home" class="w-12 h-12 mx-auto text-brand-dark/30 mb-3"></i>
-            <h3 class="font-serif text-xl font-bold text-brand-dark">Chưa có căn trống ở mức giá này</h3>
-            <p class="text-sm text-brand-dark/60 mt-1">Anh/chị vui lòng chọn khoảng giá khác hoặc nhắn Zalo để em gửi thêm căn mới về nhé.</p>
+            <h3 class="font-serif text-xl font-bold text-brand-dark">Chưa tìm thấy căn hộ phù hợp</h3>
+            <p class="text-sm text-brand-dark/60 mt-1">Anh/chị vui lòng thử đổi bộ lọc hoặc nhắn Zalo để em gửi thêm giỏ hàng mới về nhé.</p>
         </div>
 
         <div id="property-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
     </main>
+
+    <!-- Thanh nổi So sánh căn hộ (Hiện khi có >= 1 căn được chọn so sánh) -->
+    <div id="compare-bar" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-96 z-40 hidden bg-brand-dark text-brand-cream rounded-2xl p-4 shadow-2xl border border-white/10">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-accent flex items-center gap-1.5">
+                <i data-lucide="scale" class="w-4 h-4"></i> So sánh căn hộ (<span id="compare-count">0</span>/3)
+            </span>
+            <button id="clear-compare-btn" class="text-xs text-white/60 hover:text-white underline cursor-pointer">Xóa hết</button>
+        </div>
+        <div id="compare-items-preview" class="text-xs text-white/80 space-y-1 mb-3"></div>
+        <button id="open-compare-modal" class="w-full py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold text-xs transition cursor-pointer">
+            Xem bảng so sánh chi tiết
+        </button>
+    </div>
 
     <!-- Footer -->
     <footer class="border-t border-brand-dark/10 bg-brand-light/50 py-10 px-4 sm:px-6 mt-auto">
@@ -341,24 +389,19 @@
         </div>
     </footer>
 
-    <!-- Modal Xem Chi Tiết Căn Hộ (Ưu tiên Video đầu bài viết) -->
+    <!-- Modal Xem Chi Tiết Căn Hộ + Dự toán chi phí + Đặt lịch xem phòng -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-brand-dark/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-brand-cream rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-brand-dark/10 relative">
+        <div class="bg-brand-cream rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-brand-dark/10 relative">
             <button id="close-detail-modal" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/95 text-brand-dark flex items-center justify-center shadow-md hover:bg-brand-dark hover:text-white transition cursor-pointer">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
             
             <!-- Khu vực Video & Hình ảnh -->
             <div class="bg-black">
-                <!-- Video tự động hiện lên đầu tiên nếu căn hộ có video -->
                 <div id="modal-video-wrapper" class="hidden w-full bg-black">
                     <video id="modal-video" controls playsinline class="w-full max-h-96 mx-auto"></video>
                 </div>
-
-                <!-- Ảnh chính -->
                 <img id="modal-img" src="" alt="" class="w-full h-72 sm:h-80 object-cover">
-                
-                <!-- Thanh chọn các ảnh khác -->
                 <div id="modal-thumbs" class="hidden flex gap-2 p-3 bg-white border-b border-brand-dark/10 overflow-x-auto"></div>
             </div>
 
@@ -371,20 +414,99 @@
                     <span id="modal-price" class="font-serif text-2xl font-bold text-brand-accent"></span>
                 </div>
                 <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-brand-dark mb-4"></h2>
+                
+                <!-- Thông số chi tiết -->
                 <div id="modal-specs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 py-4 border-y border-brand-dark/10 mb-6 text-xs sm:text-sm"></div>
-                <div class="mb-8">
+                
+                <!-- Mô tả -->
+                <div class="mb-6">
                     <h4 class="text-xs uppercase tracking-wider font-bold text-brand-dark/60 mb-2">Mô tả chi tiết</h4>
                     <p id="modal-desc" class="text-brand-dark/80 text-sm sm:text-base leading-relaxed whitespace-pre-line"></p>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <a id="modal-call-btn" href="tel:0867065994" class="flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl border-2 border-brand-dark text-brand-dark font-semibold hover:bg-brand-dark hover:text-white transition">
-                        <i data-lucide="phone-call" class="w-4 h-4"></i> Gọi xem thực tế
+
+                <!-- Tiện ích mở rộng: Dự toán chi phí thuê hàng tháng -->
+                <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-white border border-brand-dark/10">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs uppercase tracking-wider font-bold text-brand-dark flex items-center gap-1.5">
+                            <i data-lucide="calculator" class="w-4 h-4 text-brand-accent"></i> Dự toán chi phí hàng tháng
+                        </h4>
+                        <span class="text-[11px] text-brand-dark/50">Ước tính tham khảo</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs mb-3">
+                        <div>
+                            <label class="block text-brand-dark/60 mb-1">Tiền điện (kWh)</label>
+                            <input type="number" id="calc-elec" value="150" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-brand-dark/15 focus:outline-none focus:border-brand-dark">
+                        </div>
+                        <div>
+                            <label class="block text-brand-dark/60 mb-1">Số người ở</label>
+                            <input type="number" id="calc-people" value="2" min="1" class="w-full px-2.5 py-1.5 rounded-lg border border-brand-dark/15 focus:outline-none focus:border-brand-dark">
+                        </div>
+                        <div>
+                            <label class="block text-brand-dark/60 mb-1">Gửi xe máy</label>
+                            <input type="number" id="calc-bikes" value="1" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-brand-dark/15 focus:outline-none focus:border-brand-dark">
+                        </div>
+                        <div>
+                            <label class="block text-brand-dark/60 mb-1">Phí QL (nghìn)</label>
+                            <input type="number" id="calc-mgmt" value="0" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-brand-dark/15 focus:outline-none focus:border-brand-dark">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2.5 border-t border-brand-dark/10 text-sm">
+                        <span class="text-brand-dark/70">Tổng dự kiến / tháng:</span>
+                        <strong id="calc-total-display" class="font-serif text-lg text-brand-dark">0 đ</strong>
+                    </div>
+                </div>
+
+                <!-- Tiện ích mở rộng: Hẹn lịch xem phòng nhanh -->
+                <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-brand-light/60 border border-brand-dark/10">
+                    <h4 class="text-xs uppercase tracking-wider font-bold text-brand-dark mb-3 flex items-center gap-1.5">
+                        <i data-lucide="calendar-clock" class="w-4 h-4 text-brand-accent"></i> Đặt lịch hẹn xem phòng thực tế
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="text" id="visit-name" placeholder="Tên anh/chị" class="px-3 py-2 rounded-xl bg-white border border-brand-dark/15 text-xs focus:outline-none focus:border-brand-dark">
+                        <input type="date" id="visit-date" class="px-3 py-2 rounded-xl bg-white border border-brand-dark/15 text-xs focus:outline-none focus:border-brand-dark">
+                        <button type="button" id="send-visit-zalo" class="px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-green text-white text-xs font-semibold transition cursor-pointer">
+                            Gửi lịch qua Zalo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nút hành động chính -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <a id="modal-map-btn" href="#" target="_blank" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border border-brand-dark/25 text-brand-dark text-sm font-semibold hover:bg-brand-light transition">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-brand-accent"></i> Xem bản đồ
                     </a>
-                    <a id="modal-zalo-btn" href="https://zalo.me/0867065994" target="_blank" class="flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-brand-accent text-white font-semibold hover:bg-brand-accent/90 transition shadow-md">
-                        <i data-lucide="message-circle" class="w-4 h-4"></i> Nhắn Zalo tư vấn ngay
+                    <a id="modal-call-btn" href="tel:0867065994" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 border-brand-dark text-brand-dark text-sm font-semibold hover:bg-brand-dark hover:text-white transition">
+                        <i data-lucide="phone-call" class="w-4 h-4"></i> Gọi ngay
+                    </a>
+                    <a id="modal-zalo-btn" href="https://zalo.me/0867065994" target="_blank" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-brand-accent text-white text-sm font-semibold hover:bg-brand-accent/90 transition shadow-md">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Nhắn Zalo
                     </a>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Danh sách Căn hộ đã lưu (Yêu thích) -->
+    <div id="saved-modal" class="fixed inset-0 z-50 hidden bg-brand-dark/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-cream rounded-3xl max-w-xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative">
+            <button id="close-saved-modal" class="absolute top-5 right-5 text-brand-dark/50 hover:text-brand-dark cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-serif text-2xl font-bold text-brand-dark mb-1">Căn hộ đã lưu</h3>
+            <p class="text-sm text-brand-dark/60 mb-5">Danh sách các không gian sống anh/chị đã đánh dấu yêu thích.</p>
+            <div id="saved-list-container" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Modal Bảng So Sánh Căn Hộ -->
+    <div id="compare-modal" class="fixed inset-0 z-50 hidden bg-brand-dark/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-brand-cream rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative">
+            <button id="close-compare-modal" class="absolute top-5 right-5 text-brand-dark/50 hover:text-brand-dark cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-serif text-2xl font-bold text-brand-dark mb-1">So sánh chi tiết các căn hộ</h3>
+            <p class="text-sm text-brand-dark/60 mb-6">Đối chiếu thông số, mức giá và tiện ích để dễ dàng lựa chọn.</p>
+            <div id="compare-table-container" class="overflow-x-auto"></div>
         </div>
     </div>
 
@@ -416,7 +538,7 @@
     <!-- KẾT NỐI FIREBASE & CLOUDINARY -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         // Thông tin liên hệ
@@ -443,19 +565,32 @@
         document.getElementById('header-zalo').href = `https://zalo.me/${CONTACT_ZALO}`;
 
         let properties = [];
-        let uploadedImages = []; // Mảng chứa các link ảnh đã upload
-        let uploadedVideo = "";  // Link video đã upload (nếu có)
+        let uploadedImages = [];
+        let uploadedVideo = "";
         let isUploading = false;
+        let activeModalItem = null;
+
+        // Trạng thái lưu yêu thích & so sánh (Lưu trong trình duyệt khách)
+        let savedIds = JSON.parse(localStorage.getItem('tdl_saved_ids') || '[]');
+        let compareIds = [];
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
         let currentUser = null;
         let currentFilter = 'all';
+        let currentCategoryFilter = 'all';
+        let currentSearchQuery = '';
+        let onlyAvailable = false;
 
         lucide.createIcons();
 
-        // Chọn loại bất động sản
+        function updateSavedBadge() {
+            document.getElementById('saved-count-badge').textContent = savedIds.length;
+        }
+        updateSavedBadge();
+
+        // Chọn loại bất động sản trong form Admin
         document.querySelectorAll('.type-pill').forEach(pill => {
             pill.addEventListener('click', () => {
                 document.querySelectorAll('.type-pill').forEach(p => p.classList.remove('active'));
@@ -524,7 +659,6 @@
         function renderMediaPreviews() {
             mediaPreviewBox.innerHTML = '';
 
-            // Hiển thị Video nếu có
             if (uploadedVideo) {
                 const vidCard = document.createElement('div');
                 vidCard.className = "relative rounded-xl overflow-hidden border-2 border-brand-accent bg-black aspect-square group";
@@ -544,7 +678,6 @@
                 });
             }
 
-            // Hiển thị danh sách ảnh đã upload
             uploadedImages.forEach((url, idx) => {
                 const imgCard = document.createElement('div');
                 imgCard.className = `relative rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-brand-dark' : 'border-brand-dark/15'} aspect-square group`;
@@ -604,10 +737,26 @@
             grid.innerHTML = '';
 
             const filtered = properties.filter(item => {
+                // Lọc theo ngân sách
                 const p = parseFloat(item.price);
-                if (currentFilter === 'under5') return p < 5;
-                if (currentFilter === '5to10') return p >= 5 && p <= 10;
-                if (currentFilter === 'over10') return p > 10;
+                if (currentFilter === 'under5' && !(p < 5)) return false;
+                if (currentFilter === '5to10' && !(p >= 5 && p <= 10)) return false;
+                if (currentFilter === 'over10' && !(p > 10)) return false;
+
+                // Lọc theo loại hình
+                if (currentCategoryFilter !== 'all' && item.category !== currentCategoryFilter) return false;
+
+                // Lọc theo trạng thái còn trống
+                const isRented = item.status === 'rented';
+                if (onlyAvailable && isRented) return false;
+
+                // Lọc theo từ khóa tìm kiếm
+                if (currentSearchQuery.trim() !== '') {
+                    const q = currentSearchQuery.toLowerCase();
+                    const haystack = `${item.title || ''} ${item.project || ''} ${item.location || ''} ${item.desc || ''}`.toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+
                 return true;
             });
 
@@ -621,21 +770,32 @@
             filtered.forEach(item => {
                 const displayType = item.bedrooms || item.type || 'Căn hộ';
                 const coverImg = (item.images && item.images.length > 0) ? item.images[0] : item.image;
+                const isSaved = savedIds.includes(item.id);
+                const isCompared = compareIds.includes(item.id);
+                const isRented = item.status === 'rented';
+
                 const card = document.createElement('div');
-                card.className = "bg-white rounded-3xl overflow-hidden border border-brand-dark/10 card-hover flex flex-col justify-between group";
+                card.className = `bg-white rounded-3xl overflow-hidden border border-brand-dark/10 card-hover flex flex-col justify-between group ${isRented ? 'opacity-80' : ''}`;
                 card.innerHTML = `
                     <div>
                         <div class="relative h-64 overflow-hidden cursor-pointer view-detail-trigger" data-id="${item.id}">
-                            <img src="${coverImg}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                            <div class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-brand-dark/85 backdrop-blur-md text-brand-cream text-sm font-bold">
-                                ${item.price} triệu/tháng
+                            <img src="${coverImg}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${isRented ? 'grayscale-[40%]' : ''}">
+                            <div class="absolute top-4 left-4 flex flex-col gap-1.5 items-start">
+                                <div class="px-3.5 py-1.5 rounded-full bg-brand-dark/85 backdrop-blur-md text-brand-cream text-sm font-bold">
+                                    ${item.price} triệu/tháng
+                                </div>
+                                ${isRented ? `<span class="px-3 py-1 rounded-full bg-stone-700/90 text-white text-[11px] font-bold">Đã cho thuê</span>` : ''}
                             </div>
                             <div class="absolute top-4 right-4 flex flex-col gap-1.5 items-end">
+                                <button type="button" class="toggle-save-btn w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow transition cursor-pointer" data-id="${item.id}" title="Lưu căn yêu thích">
+                                    <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-brand-accent text-brand-accent' : 'text-brand-dark'}"></i>
+                                </button>
                                 ${item.video ? `<span class="px-2.5 py-1 rounded-full bg-brand-accent text-white text-[11px] font-bold flex items-center gap-1 shadow"><i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Có Video</span>` : ''}
                                 ${item.corner ? `<span class="px-2.5 py-1 rounded-full bg-brand-dark text-white text-[11px] font-bold">Căn góc</span>` : ''}
                             </div>
-                            <div class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-brand-dark text-xs font-medium flex items-center gap-1">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-accent"></i> ${item.project ? `${item.project} • ` : ''}${item.location}
+                            <div class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-brand-dark text-xs font-medium flex items-center gap-1 max-w-[88%] truncate">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-accent shrink-0"></i>
+                                <span class="truncate">${item.project ? `${item.project} • ` : ''}${item.location}</span>
                             </div>
                         </div>
                         <div class="p-6">
@@ -653,7 +813,13 @@
                         <button class="view-detail-trigger flex-1 py-2.5 rounded-xl bg-brand-light hover:bg-brand-dark hover:text-white text-brand-dark text-sm font-semibold transition cursor-pointer" data-id="${item.id}">
                             Xem chi tiết
                         </button>
+                        <button class="toggle-compare-btn p-2.5 rounded-xl border ${isCompared ? 'bg-brand-dark text-white border-brand-dark' : 'border-brand-dark/15 text-brand-dark hover:bg-brand-light'} transition cursor-pointer" data-id="${item.id}" title="So sánh căn này">
+                            <i data-lucide="scale" class="w-4 h-4"></i>
+                        </button>
                         ${currentUser ? `
+                        <button class="toggle-status-btn p-2.5 rounded-xl ${isRented ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white' : 'bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white'} transition cursor-pointer" data-id="${item.id}" title="${isRented ? 'Đánh dấu Còn trống' : 'Đánh dấu Đã cho thuê'}">
+                            <i data-lucide="${isRented ? 'rotate-ccw' : 'check-circle-2'}" class="w-4 h-4"></i>
+                        </button>
                         <button class="delete-prop-btn p-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer" data-id="${item.id}" title="Xóa căn này">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>` : ''}
@@ -668,11 +834,27 @@
                 btn.addEventListener('click', () => openDetailModal(btn.dataset.id));
             });
 
+            document.querySelectorAll('.toggle-save-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleSaved(btn.dataset.id);
+                });
+            });
+
+            document.querySelectorAll('.toggle-compare-btn').forEach(btn => {
+                btn.addEventListener('click', () => toggleCompare(btn.dataset.id));
+            });
+
+            document.querySelectorAll('.toggle-status-btn').forEach(btn => {
+                btn.addEventListener('click', () => togglePropertyStatus(btn.dataset.id));
+            });
+
             document.querySelectorAll('.delete-prop-btn').forEach(btn => {
                 btn.addEventListener('click', () => deleteProperty(btn.dataset.id));
             });
         }
 
+        // Lọc & Tìm kiếm sự kiện
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -682,8 +864,178 @@
             });
         });
 
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            currentSearchQuery = e.target.value;
+            renderProperties();
+        });
+
+        document.getElementById('category-filter').addEventListener('change', (e) => {
+            currentCategoryFilter = e.target.value;
+            renderProperties();
+        });
+
+        document.getElementById('available-only-checkbox').addEventListener('change', (e) => {
+            onlyAvailable = e.target.checked;
+            renderProperties();
+        });
+
+        // Yêu thích (Saved)
+        function toggleSaved(id) {
+            if (savedIds.includes(id)) {
+                savedIds = savedIds.filter(x => x !== id);
+            } else {
+                savedIds.push(id);
+            }
+            localStorage.setItem('tdl_saved_ids', JSON.stringify(savedIds));
+            updateSavedBadge();
+            renderProperties();
+        }
+
+        document.getElementById('open-saved-modal').addEventListener('click', () => {
+            const container = document.getElementById('saved-list-container');
+            const savedItems = properties.filter(p => savedIds.includes(p.id));
+            if (savedItems.length === 0) {
+                container.innerHTML = `<p class="text-sm text-brand-dark/60 py-6 text-center">Anh/chị chưa lưu căn hộ nào. Bấm biểu tượng trái tim trên góc thẻ căn hộ để lưu nhé.</p>`;
+            } else {
+                container.innerHTML = savedItems.map(item => {
+                    const img = (item.images && item.images[0]) || item.image || '';
+                    return `
+                        <div class="flex items-center gap-3 bg-white p-3 rounded-2xl border border-brand-dark/10">
+                            <img src="${img}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-sm text-brand-dark truncate">${item.title}</h4>
+                                <p class="text-xs text-brand-dark/60">${item.location} • ${item.area}m²</p>
+                                <span class="text-xs font-bold text-brand-accent">${item.price} triệu/tháng</span>
+                            </div>
+                            <button type="button" class="open-saved-detail px-3 py-1.5 rounded-xl bg-brand-light hover:bg-brand-dark hover:text-white text-xs font-semibold transition cursor-pointer" data-id="${item.id}">Xem</button>
+                            <button type="button" class="remove-saved-item p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer" data-id="${item.id}">✕</button>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.open-saved-detail').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('saved-modal').classList.add('hidden');
+                        openDetailModal(btn.dataset.id);
+                    });
+                });
+
+                container.querySelectorAll('.remove-saved-item').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        toggleSaved(btn.dataset.id);
+                        document.getElementById('open-saved-modal').click();
+                    });
+                });
+            }
+            document.getElementById('saved-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('close-saved-modal').addEventListener('click', () => {
+            document.getElementById('saved-modal').classList.add('hidden');
+        });
+
+        // So sánh căn hộ (Compare)
+        function toggleCompare(id) {
+            if (compareIds.includes(id)) {
+                compareIds = compareIds.filter(x => x !== id);
+            } else {
+                if (compareIds.length >= 3) {
+                    alert("Chỉ có thể so sánh tối đa 3 căn hộ cùng lúc.");
+                    return;
+                }
+                compareIds.push(id);
+            }
+            updateCompareBar();
+            renderProperties();
+        }
+
+        function updateCompareBar() {
+            const bar = document.getElementById('compare-bar');
+            if (compareIds.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            document.getElementById('compare-count').textContent = compareIds.length;
+            const items = properties.filter(p => compareIds.includes(p.id));
+            document.getElementById('compare-items-preview').innerHTML = items.map(i => `
+                <div class="truncate">• ${i.title} (${i.price} tr)</div>
+            `).join('');
+        }
+
+        document.getElementById('clear-compare-btn').addEventListener('click', () => {
+            compareIds = [];
+            updateCompareBar();
+            renderProperties();
+        });
+
+        document.getElementById('open-compare-modal').addEventListener('click', () => {
+            const items = properties.filter(p => compareIds.includes(p.id));
+            const rows = [
+                { label: 'Hình ảnh', render: i => `<img src="${(i.images && i.images[0]) || i.image}" class="w-full h-28 object-cover rounded-xl">` },
+                { label: 'Giá thuê', render: i => `<strong class="text-brand-accent">${i.price} triệu/tháng</strong>` },
+                { label: 'Khu vực / Dự án', render: i => `${i.project ? i.project + ' - ' : ''}${i.location}` },
+                { label: 'Diện tích', render: i => `${i.area} m²` },
+                { label: 'Thiết kế', render: i => `${i.bedrooms || ''} ${i.bathrooms ? '• ' + i.bathrooms : ''}` },
+                { label: 'Nội thất', render: i => i.furniture || '—' },
+                { label: 'Hướng ban công', render: i => i.balcony || '—' },
+                { label: 'Tiền cọc', render: i => i.deposit || 'Thỏa thuận' }
+            ];
+
+            document.getElementById('compare-table-container').innerHTML = `
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-brand-dark/15">
+                            <th class="py-3 pr-4 text-brand-dark/60 font-semibold w-32">Tiêu chí</th>
+                            ${items.map(i => `<th class="py-3 px-3 font-serif font-bold text-brand-dark min-w-[180px]">${i.title}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-brand-dark/10">
+                        ${rows.map(r => `
+                            <tr>
+                                <td class="py-3 pr-4 font-medium text-brand-dark/70">${r.label}</td>
+                                ${items.map(i => `<td class="py-3 px-3">${r.render(i)}</td>`).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            document.getElementById('compare-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('close-compare-modal').addEventListener('click', () => {
+            document.getElementById('compare-modal').classList.add('hidden');
+        });
+
+        // Tính dự toán chi phí thuê trong modal chi tiết
+        function recalculateMonthlyCost() {
+            if (!activeModalItem) return;
+            const rentVnd = (parseFloat(activeModalItem.price) || 0) * 1000000;
+            const elec = (parseFloat(document.getElementById('calc-elec').value) || 0) * 3800;
+            const water = (parseFloat(document.getElementById('calc-people').value) || 0) * 100000;
+            const bikes = (parseFloat(document.getElementById('calc-bikes').value) || 0) * 150000;
+            const mgmt = (parseFloat(document.getElementById('calc-mgmt').value) || 0) * 1000;
+            const total = rentVnd + elec + water + bikes + mgmt;
+            document.getElementById('calc-total-display').textContent = total.toLocaleString('vi-VN') + ' đ';
+        }
+
+        ['calc-elec', 'calc-people', 'calc-bikes', 'calc-mgmt'].forEach(id => {
+            document.getElementById(id).addEventListener('input', recalculateMonthlyCost);
+        });
+
+        // Gửi lịch hẹn xem phòng qua Zalo
+        document.getElementById('send-visit-zalo').addEventListener('click', () => {
+            if (!activeModalItem) return;
+            const name = document.getElementById('visit-name').value.trim() || 'Mình';
+            const date = document.getElementById('visit-date').value || 'thời gian sớm nhất';
+            const msg = `Chào Thủ Đức Living, ${name} muốn đặt lịch xem căn "${activeModalItem.title}" (${activeModalItem.price} tr/tháng) vào ngày ${date}.`;
+            window.open(`https://zalo.me/${CONTACT_ZALO}?text=${encodeURIComponent(msg)}`, '_blank');
+        });
+
+        // Modal Chi tiết
         function showModalWithData(item) {
-            // 1. Xử lý Video (Hiển thị ngay đầu tiên nếu có)
+            activeModalItem = item;
+
             const videoWrapper = document.getElementById('modal-video-wrapper');
             const videoEl = document.getElementById('modal-video');
             if (item.video && item.video.trim() !== '') {
@@ -695,7 +1047,6 @@
                 videoWrapper.classList.add('hidden');
             }
 
-            // 2. Xử lý Hình ảnh
             const images = (item.images && item.images.length > 0) 
                 ? item.images 
                 : [item.image, item.image2, item.image3].filter(url => url && url.trim() !== '');
@@ -757,6 +1108,11 @@
                 </div>
             `).join('');
 
+            // Link Google Maps theo dự án / khu vực
+            const mapQuery = encodeURIComponent(`${item.project || ''} ${item.location || 'Thủ Đức'}, TP. Hồ Chí Minh`.trim());
+            document.getElementById('modal-map-btn').href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+            recalculateMonthlyCost();
             lucide.createIcons();
             document.getElementById('modal-call-btn').href = `tel:${CONTACT_PHONE_RAW}`;
             document.getElementById('modal-zalo-btn').href = `https://zalo.me/${CONTACT_ZALO}`;
@@ -790,7 +1146,8 @@
                 title: document.getElementById('prop-title').value.trim(),
                 price: document.getElementById('prop-price').value ? parseFloat(document.getElementById('prop-price').value) : '',
                 deposit: document.getElementById('prop-deposit').value.trim(),
-                desc: document.getElementById('prop-desc').value.trim()
+                desc: document.getElementById('prop-desc').value.trim(),
+                status: 'available'
             };
         }
 
@@ -803,6 +1160,7 @@
             document.getElementById('detail-modal').classList.add('hidden');
         });
 
+        // Auth Admin
         const loginModal = document.getElementById('login-modal');
         document.getElementById('open-login-modal').addEventListener('click', () => {
             loginModal.classList.remove('hidden');
@@ -872,6 +1230,20 @@
                 btn.textContent = "Đăng tin";
             }
         });
+
+        // Chuyển đổi trạng thái Còn trống / Đã cho thuê
+        async function togglePropertyStatus(id) {
+            const item = properties.find(p => p.id === id);
+            if (!item) return;
+            const nextStatus = item.status === 'rented' ? 'available' : 'rented';
+            try {
+                await updateDoc(doc(db, "apartments", id), { status: nextStatus });
+                item.status = nextStatus;
+                renderProperties();
+            } catch (err) {
+                alert("Lỗi cập nhật trạng thái: " + err.message);
+            }
+        }
 
         async function deleteProperty(id) {
             if (!confirm("Anh chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?")) return;
