@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Quản trị | Thủ Đức Living</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Be Vietnam Pro"', 'sans-serif'], serif: ['"Playfair Display"', 'serif'] },
+                    colors: { brand: { cream: '#F9F8F6', dark: '#14261C', green: '#1E3A2F', accent: '#D97736', light: '#EAE6DF' } }
+                }
+            }
+        }
+    </script>
+    <style>body { background-color: #F9F8F6; color: #14261C; }</style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Màn hình Khóa Đăng Nhập (Chỉ mở khóa khi xác thực đúng Firebase Auth) -->
+    <div id="auth-gate" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-xl border border-brand-dark/10">
+            <div class="flex items-center gap-2.5 mb-6">
+                <div class="w-9 h-9 rounded-xl bg-brand-dark text-brand-cream flex items-center justify-center font-serif font-bold text-xl">T</div>
+                <div>
+                    <span class="font-serif font-bold text-lg block leading-none">Thủ Đức Living</span>
+                    <span class="text-[10px] uppercase tracking-widest text-brand-dark/60 font-semibold">Khu vực Quản trị</span>
+                </div>
+            </div>
+            <h1 class="font-serif text-2xl font-bold text-brand-dark mb-1">Đăng nhập Quản trị</h1>
+            <p class="text-sm text-brand-dark/60 mb-6">Vui lòng xác thực tài khoản chủ sở hữu để tiếp tục.</p>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-brand-dark/70 mb-1.5">Email Admin</label>
+                    <input type="email" id="login-email" required class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm focus:outline-none focus:border-brand-dark">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-brand-dark/70 mb-1.5">Mật khẩu</label>
+                    <input type="password" id="login-password" required class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm focus:outline-none focus:border-brand-dark">
+                </div>
+                <p id="login-error" class="text-xs text-red-600 hidden"></p>
+                <button type="submit" id="btn-login" class="w-full py-3.5 rounded-xl bg-brand-dark text-white font-semibold hover:bg-brand-green transition cursor-pointer">Đăng nhập</button>
+            </form>
+            <div class="mt-6 pt-4 border-t border-brand-dark/10 text-center">
+                <a href="./index.html" class="text-xs text-brand-dark/60 hover:text-brand-dark underline">← Quay lại trang khách xem</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giao diện Quản trị (Ẩn hoàn toàn cho đến khi đăng nhập thành công) -->
+    <div id="admin-dashboard" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-10 w-full space-y-8">
+        <!-- Thanh điều hướng Admin -->
+        <div class="bg-white rounded-3xl border border-brand-dark/10 px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-dark text-brand-cream flex items-center justify-center font-serif font-bold text-xl">T</div>
+                <div>
+                    <span class="font-serif font-bold text-lg block leading-none">Quản trị Thủ Đức Living</span>
+                    <span id="admin-user-email" class="text-xs text-brand-dark/60"></span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="./index.html" target="_blank" class="px-4 py-2 rounded-xl border border-brand-dark/20 text-xs font-semibold hover:bg-brand-light transition">Xem trang chủ</a>
+                <button id="btn-logout" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Đăng xuất
+                </button>
+            </div>
+        </div>
+
+        <!-- 1. Hộp thư Khách hàng để lại SĐT -->
+        <div class="bg-white rounded-3xl border border-brand-dark/15 shadow-lg overflow-hidden">
+            <div class="bg-brand-green text-brand-cream px-6 sm:px-8 py-5 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Hộp thư khách hàng</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold flex items-center gap-2">
+                        Danh sách khách để lại SĐT
+                        <span id="admin-unread-pill" class="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-brand-accent text-white">0 mới</span>
+                    </h2>
+                </div>
+            </div>
+            <div class="p-6 sm:p-8">
+                <div id="leads-empty" class="text-center py-6 text-sm text-brand-dark/60">Chưa có khách hàng nào để lại số điện thoại.</div>
+                <div id="leads-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- 2. Form Đăng tin căn hộ mới -->
+        <div class="bg-white rounded-3xl border border-brand-dark/15 shadow-lg overflow-hidden">
+            <div class="bg-brand-dark text-brand-cream px-6 sm:px-8 py-5">
+                <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Thêm sản phẩm</span>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold">Đăng tin căn hộ mới</h2>
+            </div>
+
+            <form id="add-property-form" class="p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Tên tòa nhà / Dự án</label>
+                        <input type="text" id="prop-project" placeholder="VD: Masteri Thảo Điền, Lumiere..." class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Khu vực / Địa chỉ <span class="text-red-500">*</span></label>
+                        <input type="text" id="prop-location" required placeholder="VD: Thảo Điền, Thủ Đức" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Mã căn</label>
+                        <input type="text" id="prop-unit-code" placeholder="VD: A-12.05" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Block / Tầng</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="prop-block" placeholder="Tháp T1" class="w-full px-3 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                            <input type="text" id="prop-floor" placeholder="Tầng 12" class="w-full px-3 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Diện tích (m²) <span class="text-red-500">*</span></label>
+                        <input type="number" id="prop-area" required placeholder="VD: 55" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Số phòng ngủ <span class="text-red-500">*</span></label>
+                        <select id="prop-bedrooms" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
+                            <option value="Studio">Studio</option>
+                            <option value="1 phòng ngủ" selected>1 phòng ngủ</option>
+                            <option value="2 phòng ngủ">2 phòng ngủ</option>
+                            <option value="3 phòng ngủ">3 phòng ngủ</option>
+                            <option value="Duplex">Duplex</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Số WC</label>
+                        <select id="prop-bathrooms" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
+                            <option value="">Không chọn</option>
+                            <option value="1 WC">1 WC</option>
+                            <option value="2 WC">2 WC</option>
+                            <option value="3+ WC">3+ WC</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Nội thất</label>
+                        <select id="prop-furniture" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
+                            <option value="">Không chọn</option>
+                            <option value="Full nội thất cao cấp">Full nội thất cao cấp</option>
+                            <option value="Đầy đủ nội thất">Đầy đủ nội thất</option>
+                            <option value="Nội thất cơ bản">Nội thất cơ bản</option>
+                            <option value="Nhà trống">Nhà trống</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Hướng ban công</label>
+                        <select id="prop-balcony" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
+                            <option value="">Không chọn</option>
+                            <option value="Đông">Đông</option><option value="Tây">Tây</option><option value="Nam">Nam</option><option value="Bắc">Bắc</option>
+                            <option value="Đông Nam">Đông Nam</option><option value="Đông Bắc">Đông Bắc</option><option value="Tây Nam">Tây Nam</option><option value="Tây Bắc">Tây Bắc</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Hướng cửa chính</label>
+                        <select id="prop-door" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
+                            <option value="">Không chọn</option>
+                            <option value="Đông">Đông</option><option value="Tây">Tây</option><option value="Nam">Nam</option><option value="Bắc">Bắc</option>
+                            <option value="Đông Nam">Đông Nam</option><option value="Đông Bắc">Đông Bắc</option><option value="Tây Nam">Tây Nam</option><option value="Tây Bắc">Tây Bắc</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-6">
+                    <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" id="prop-show-unit" class="w-4 h-4 accent-brand-dark"> Hiển thị mã căn</label>
+                    <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" id="prop-corner" class="w-4 h-4 accent-brand-dark"> Căn góc 2 mặt thoáng</label>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-brand-dark mb-2">Hình ảnh & Video thực tế <span class="text-red-500">*</span></label>
+                    <label for="media-file-input" class="flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-brand-accent/60 bg-amber-50/60 hover:bg-amber-50 transition cursor-pointer">
+                        <span class="text-sm font-bold text-brand-dark">Bấm chọn Hình ảnh hoặc Video từ máy</span>
+                        <span class="text-xs text-brand-dark/60 mt-1">Tấm ảnh đầu tiên sẽ làm ảnh bìa</span>
+                        <input type="file" id="media-file-input" multiple accept="image/*,video/*" class="hidden">
+                    </label>
+                    <div id="upload-status" class="hidden mt-3 p-3 rounded-xl bg-brand-light/70 text-xs font-medium flex items-center gap-2">
+                        <div class="w-4 h-4 border-2 border-brand-dark/30 border-t-brand-dark rounded-full animate-spin"></div>
+                        <span id="upload-status-text">Đang tải lên...</span>
+                    </div>
+                    <div id="uploaded-media-preview" class="mt-3 grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Tiêu đề tin đăng <span class="text-red-500">*</span></label>
+                    <input type="text" id="prop-title" required placeholder="VD: Căn hộ 2PN Masteri Thảo Điền full nội thất đẹp" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Giá thuê (Triệu/tháng) <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.1" id="prop-price" required placeholder="VD: 12.5" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Tiền cọc</label>
+                        <input type="text" id="prop-deposit" placeholder="VD: Cọc 2 tháng" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Mô tả chi tiết <span class="text-red-500">*</span></label>
+                    <textarea id="prop-desc" rows="4" maxlength="1500" required class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm"></textarea>
+                </div>
+
+                <button type="submit" id="btn-submit-prop" class="w-full py-3.5 rounded-2xl bg-brand-accent hover:bg-brand-accent/90 text-white font-bold text-sm shadow-lg cursor-pointer transition">Đăng tin lên trang chủ</button>
+            </form>
+        </div>
+
+        <!-- 3. Quản lý Giỏ hàng hiện có (Đổi trạng thái / Xóa) -->
+        <div class="bg-white rounded-3xl border border-brand-dark/15 shadow-lg overflow-hidden">
+            <div class="bg-brand-light px-6 sm:px-8 py-5 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] uppercase tracking-widest text-brand-dark/60 font-bold">Quản lý kho phòng</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-brand-dark">Danh sách căn hộ đã đăng (<span id="admin-prop-count">0</span>)</h2>
+                </div>
+            </div>
+            <div id="admin-properties-list" class="p-6 sm:p-8 space-y-3"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const CLOUDINARY_CLOUD_NAME = "r3ly0r6a";
+        const CLOUDINARY_UPLOAD_PRESET = "thuduc_upload";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDinDMEBkD2JmRI8Jzyo3PAAXOnUqZVkaw",
+            authDomain: "thuduc-living.firebaseapp.com",
+            projectId: "thuduc-living",
+            storageBucket: "thuduc-living.firebasestorage.app",
+            messagingSenderId: "112799633729",
+            appId: "1:112799633729:web:0573b73ee86e5eead1d1c0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let uploadedImages = [], uploadedVideo = "", isUploading = false;
+        let unsubscribeLeads = null;
+
+        lucide.createIcons();
+
+        // Xác thực đăng nhập
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('auth-gate').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('admin-user-email').textContent = user.email;
+                listenToLeads();
+                loadAdminProperties();
+            } else {
+                document.getElementById('auth-gate').classList.remove('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                if (unsubscribeLeads) { unsubscribeLeads(); unsubscribeLeads = null; }
+            }
+        });
+
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login');
+            const err = document.getElementById('login-error');
+            btn.disabled = true; btn.textContent = "Đang kiểm tra...";
+            err.classList.add('hidden');
+            try {
+                await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-password').value);
+            } catch {
+                err.textContent = "Sai email hoặc mật khẩu quản trị!";
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.textContent = "Đăng nhập";
+            }
+        };
+
+        document.getElementById('btn-logout').onclick = () => signOut(auth);
+
+        // Upload Cloudinary
+        const mediaInput = document.getElementById('media-file-input');
+        const uploadStatus = document.getElementById('upload-status');
+        const uploadStatusText = document.getElementById('upload-status-text');
+        const mediaPreviewBox = document.getElementById('uploaded-media-preview');
+
+        mediaInput.onchange = async (e) => {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+            isUploading = true;
+            uploadStatus.classList.remove('hidden');
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i], isVideo = file.type.startsWith('video/');
+                uploadStatusText.textContent = `Đang tải lên (${i + 1}/${files.length}): ${file.name}...`;
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+                try {
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${isVideo ? 'video' : 'image'}/upload`, { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (data.secure_url) isVideo ? (uploadedVideo = data.secure_url) : uploadedImages.push(data.secure_url);
+                } catch (err) { alert(`Lỗi tải file: ${err.message}`); }
+            }
+            isUploading = false;
+            uploadStatus.classList.add('hidden');
+            mediaInput.value = '';
+            renderMediaPreviews();
+        };
+
+        function renderMediaPreviews() {
+            mediaPreviewBox.innerHTML = '';
+            if (uploadedVideo) {
+                const d = document.createElement('div');
+                d.className = "relative rounded-xl overflow-hidden border-2 border-brand-accent bg-black aspect-square";
+                d.innerHTML = `<video src="${uploadedVideo}" class="w-full h-full object-cover opacity-80"></video><span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] font-bold">VIDEO</span><button type="button" id="remove-video-btn" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
+                mediaPreviewBox.appendChild(d);
+                document.getElementById('remove-video-btn').onclick = () => { uploadedVideo = ""; renderMediaPreviews(); };
+            }
+            uploadedImages.forEach((url, idx) => {
+                const d = document.createElement('div');
+                d.className = `relative rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-brand-dark' : 'border-brand-dark/15'} aspect-square`;
+                d.innerHTML = `<img src="${url}" class="w-full h-full object-cover">${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-brand-dark/85 text-white text-[10px] text-center py-0.5 font-semibold">Ảnh bìa</span>` : `<button type="button" data-idx="${idx}" class="set-cover-btn absolute bottom-1 inset-x-1 bg-white/90 text-brand-dark text-[10px] py-0.5 rounded font-semibold cursor-pointer">Đặt làm bìa</button>`}<button type="button" data-idx="${idx}" class="remove-img-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
+                mediaPreviewBox.appendChild(d);
+            });
+            document.querySelectorAll('.remove-img-btn').forEach(b => b.onclick = () => { uploadedImages.splice(parseInt(b.dataset.idx), 1); renderMediaPreviews(); });
+            document.querySelectorAll('.set-cover-btn').forEach(b => b.onclick = () => { const [s] = uploadedImages.splice(parseInt(b.dataset.idx), 1); uploadedImages.unshift(s); renderMediaPreviews(); });
+        }
+
+        // Đăng bài mới
+        document.getElementById('add-property-form').onsubmit = async (e) => {
+            e.preventDefault();
+            if (isUploading) return alert("Chờ tải ảnh/video xong rồi mới đăng tin anh nhé!");
+            if (uploadedImages.length === 0) return alert("Anh vui lòng chọn ít nhất 1 ảnh nhé!");
+            const btn = document.getElementById('btn-submit-prop');
+            btn.disabled = true; btn.textContent = "Đang đăng tin...";
+            try {
+                const data = {
+                    project: document.getElementById('prop-project').value.trim(),
+                    location: document.getElementById('prop-location').value.trim(),
+                    unitCode: document.getElementById('prop-unit-code').value.trim(),
+                    block: document.getElementById('prop-block').value.trim(),
+                    floor: document.getElementById('prop-floor').value.trim(),
+                    showUnit: document.getElementById('prop-show-unit').checked,
+                    area: parseInt(document.getElementById('prop-area').value) || '',
+                    bedrooms: document.getElementById('prop-bedrooms').value,
+                    bathrooms: document.getElementById('prop-bathrooms').value,
+                    furniture: document.getElementById('prop-furniture').value,
+                    balcony: document.getElementById('prop-balcony').value,
+                    door: document.getElementById('prop-door').value,
+                    corner: document.getElementById('prop-corner').checked,
+                    image: uploadedImages[0] || '',
+                    images: [...uploadedImages],
+                    video: uploadedVideo,
+                    title: document.getElementById('prop-title').value.trim(),
+                    price: parseFloat(document.getElementById('prop-price').value) || '',
+                    deposit: document.getElementById('prop-deposit').value.trim(),
+                    desc: document.getElementById('prop-desc').value.trim(),
+                    status: 'available',
+                    createdAt: serverTimestamp()
+                };
+                await addDoc(collection(db, "apartments"), data);
+                document.getElementById('add-property-form').reset();
+                uploadedImages = []; uploadedVideo = ""; renderMediaPreviews();
+                await loadAdminProperties();
+                alert("Đã đăng tin lên trang chủ thành công!");
+            } catch (err) { alert("Lỗi: " + err.message); }
+            finally { btn.disabled = false; btn.textContent = "Đăng tin lên trang chủ"; }
+        };
+
+        // Danh sách căn hộ trong Admin
+        async function loadAdminProperties() {
+            const snapshot = await getDocs(collection(db, "apartments"));
+            const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+            document.getElementById('admin-prop-count').textContent = items.length;
+
+            const listEl = document.getElementById('admin-properties-list');
+            listEl.innerHTML = items.map(item => {
+                const isRented = item.status === 'rented';
+                const cover = (item.images && item.images[0]) || item.image || '';
+                return `
+                    <div class="p-3.5 rounded-2xl border border-brand-dark/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-brand-cream/40">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${cover}" class="w-14 h-14 rounded-xl object-cover shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isRented ? 'bg-stone-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${isRented ? 'Đã cho thuê' : 'Còn trống'}</span>
+                                    <strong class="text-sm truncate">${item.title}</strong>
+                                </div>
+                                <p class="text-xs text-brand-dark/60 mt-0.5">${item.location} • ${item.area}m² • <strong class="text-brand-accent">${item.price} tr/tháng</strong></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" class="toggle-prop-status px-3 py-1.5 rounded-xl border border-brand-dark/20 text-xs font-semibold hover:bg-white transition cursor-pointer" data-id="${item.id}" data-status="${item.status || 'available'}">
+                                ${isRented ? 'Mở lại Còn trống' : 'Đánh dấu Đã thuê'}
+                            </button>
+                            <button type="button" class="del-prop-btn p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer" data-id="${item.id}">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+            listEl.querySelectorAll('.toggle-prop-status').forEach(b => b.onclick = async () => {
+                const next = b.dataset.status === 'rented' ? 'available' : 'rented';
+                await updateDoc(doc(db, "apartments", b.dataset.id), { status: next });
+                loadAdminProperties();
+            });
+            listEl.querySelectorAll('.del-prop-btn').forEach(b => b.onclick = async () => {
+                if (confirm("Anh chắc chắn muốn xóa căn hộ này?")) {
+                    await deleteDoc(doc(db, "apartments", b.dataset.id));
+                    loadAdminProperties();
+                }
+            });
+        }
+
+        // Hộp thư khách để lại SĐT
+        function listenToLeads() {
+            const q = query(collection(db, "leads"), orderBy("createdAt", "desc"));
+            unsubscribeLeads = onSnapshot(q, (snapshot) => {
+                const leads = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                const unread = leads.filter(l => l.status === 'new').length;
+                document.getElementById('admin-unread-pill').textContent = `${unread} mới`;
+                const listEl = document.getElementById('leads-list'), emptyEl = document.getElementById('leads-empty');
+                if (leads.length === 0) { emptyEl.classList.remove('hidden'); listEl.innerHTML = ''; return; }
+                emptyEl.classList.add('hidden');
+
+                listEl.innerHTML = leads.map(lead => {
+                    const isNew = lead.status === 'new';
+                    const timeStr = lead.createdAt?.toDate ? lead.createdAt.toDate().toLocaleString('vi-VN') : 'Vừa xong';
+                    const cleanPhone = (lead.phone || '').replace(/\s+/g, '');
+                    return `
+                        <div class="p-4 rounded-2xl border ${isNew ? 'bg-amber-50/70 border-brand-accent/40' : 'bg-brand-cream/60 border-brand-dark/10'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${isNew ? `<span class="px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] font-bold uppercase">Mới</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Đã gọi</span>`}
+                                    <strong class="text-sm text-brand-dark">${lead.name}</strong>
+                                    <span class="text-sm font-bold text-brand-accent">• ${lead.phone}</span>
+                                    <span class="text-[11px] text-brand-dark/50">(${timeStr})</span>
+                                </div>
+                                <p class="text-xs text-brand-dark/75">Quan tâm: <strong>${lead.propertyTitle || 'Căn hộ'}</strong></p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <a href="tel:${cleanPhone}" class="px-3 py-1.5 rounded-xl bg-brand-dark text-white text-xs font-semibold hover:bg-brand-green transition">Gọi ngay</a>
+                                <a href="https://zalo.me/${cleanPhone}" target="_blank" class="px-3 py-1.5 rounded-xl bg-brand-accent text-white text-xs font-semibold hover:bg-brand-accent/90 transition">Zalo</a>
+                                <button type="button" class="toggle-lead-btn px-3 py-1.5 rounded-xl border border-brand-dark/20 text-xs font-medium hover:bg-white transition cursor-pointer" data-id="${lead.id}" data-status="${lead.status}">${isNew ? 'Đánh dấu đã gọi' : 'Mở lại'}</button>
+                                <button type="button" class="delete-lead-btn p-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer" data-id="${lead.id}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+                listEl.querySelectorAll('.toggle-lead-btn').forEach(btn => btn.onclick = async () => updateDoc(doc(db, "leads", btn.dataset.id), { status: btn.dataset.status === 'new' ? 'contacted' : 'new' }));
+                listEl.querySelectorAll('.delete-lead-btn').forEach(btn => btn.onclick = async () => { if (confirm("Xóa thông tin khách này?")) await deleteDoc(doc(db, "leads", btn.dataset.id)); });
+            });
+        }
+    </script>
+</body>
+</html>

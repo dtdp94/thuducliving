@@ -1,9 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-const CLOUDINARY_CLOUD_NAME = "r3ly0r6a";
-const CLOUDINARY_UPLOAD_PRESET = "thuduc_upload";
 const ELECTRICITY_RATE = 3800;
 
 const firebaseConfig = {
@@ -17,66 +14,21 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const auth = getAuth(app);
 
-let properties = [], uploadedImages = [], uploadedVideo = "", isUploading = false;
-let activeModalItem = null, currentEstimatedTotal = 0;
+let properties = [];
+let activeModalItem = null;
+let currentEstimatedTotal = 0;
 let savedIds = JSON.parse(localStorage.getItem('tdl_saved_ids') || '[]');
-let currentUser = null, currentFilter = 'all', currentSearchQuery = '', onlyAvailable = false;
-let unsubscribeLeads = null;
+let currentFilter = 'all';
+let currentSearchQuery = '';
+let onlyAvailable = false;
 
 lucide.createIcons();
 
-const updateSavedBadge = () => { document.getElementById('saved-count-badge').textContent = savedIds.length; };
-updateSavedBadge();
-
-// Upload Cloudinary
-const mediaInput = document.getElementById('media-file-input');
-const uploadStatus = document.getElementById('upload-status');
-const uploadStatusText = document.getElementById('upload-status-text');
-const mediaPreviewBox = document.getElementById('uploaded-media-preview');
-
-mediaInput.onchange = async (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-    isUploading = true;
-    uploadStatus.classList.remove('hidden');
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i], isVideo = file.type.startsWith('video/');
-        uploadStatusText.textContent = `Đang tải lên (${i + 1}/${files.length}): ${file.name}...`;
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-        try {
-            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${isVideo ? 'video' : 'image'}/upload`, { method: 'POST', body: formData });
-            const data = await res.json();
-            if (data.secure_url) isVideo ? (uploadedVideo = data.secure_url) : uploadedImages.push(data.secure_url);
-        } catch (err) { alert(`Lỗi tải file: ${err.message}`); }
-    }
-    isUploading = false;
-    uploadStatus.classList.add('hidden');
-    mediaInput.value = '';
-    renderMediaPreviews();
+const updateSavedBadge = () => {
+    document.getElementById('saved-count-badge').textContent = savedIds.length;
 };
-
-function renderMediaPreviews() {
-    mediaPreviewBox.innerHTML = '';
-    if (uploadedVideo) {
-        const d = document.createElement('div');
-        d.className = "relative rounded-xl overflow-hidden border-2 border-brand-accent bg-black aspect-square";
-        d.innerHTML = `<video src="${uploadedVideo}" class="w-full h-full object-cover opacity-80"></video><span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] font-bold">VIDEO</span><button type="button" id="remove-video-btn" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
-        mediaPreviewBox.appendChild(d);
-        document.getElementById('remove-video-btn').onclick = () => { uploadedVideo = ""; renderMediaPreviews(); };
-    }
-    uploadedImages.forEach((url, idx) => {
-        const d = document.createElement('div');
-        d.className = `relative rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-brand-dark' : 'border-brand-dark/15'} aspect-square`;
-        d.innerHTML = `<img src="${url}" class="w-full h-full object-cover">${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-brand-dark/85 text-white text-[10px] text-center py-0.5 font-semibold">Ảnh bìa</span>` : `<button type="button" data-idx="${idx}" class="set-cover-btn absolute bottom-1 inset-x-1 bg-white/90 text-brand-dark text-[10px] py-0.5 rounded font-semibold cursor-pointer">Đặt làm bìa</button>`}<button type="button" data-idx="${idx}" class="remove-img-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
-        mediaPreviewBox.appendChild(d);
-    });
-    document.querySelectorAll('.remove-img-btn').forEach(b => b.onclick = () => { uploadedImages.splice(parseInt(b.dataset.idx), 1); renderMediaPreviews(); });
-    document.querySelectorAll('.set-cover-btn').forEach(b => b.onclick = () => { const [s] = uploadedImages.splice(parseInt(b.dataset.idx), 1); uploadedImages.unshift(s); renderMediaPreviews(); });
-}
+updateSavedBadge();
 
 async function loadProperties() {
     const loadingEl = document.getElementById('loading-state');
@@ -85,8 +37,12 @@ async function loadProperties() {
         const snapshot = await getDocs(collection(db, "apartments"));
         properties = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         properties.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    } catch (err) { console.error("Lỗi tải dữ liệu:", err); }
-    finally { loadingEl.classList.add('hidden'); renderProperties(); }
+    } catch (err) {
+        console.error("Lỗi tải dữ liệu:", err);
+    } finally {
+        loadingEl.classList.add('hidden');
+        renderProperties();
+    }
 }
 
 function renderProperties() {
@@ -107,13 +63,17 @@ function renderProperties() {
         return true;
     });
 
-    if (filtered.length === 0) { emptyState.classList.remove('hidden'); return; }
+    if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+    }
     emptyState.classList.add('hidden');
 
     filtered.forEach(item => {
         const displayType = item.bedrooms || item.type || 'Căn hộ';
         const coverImg = (item.images && item.images.length > 0) ? item.images[0] : item.image;
-        const isSaved = savedIds.includes(item.id), isRented = item.status === 'rented';
+        const isSaved = savedIds.includes(item.id);
+        const isRented = item.status === 'rented';
 
         const card = document.createElement('div');
         card.className = `bg-white rounded-3xl overflow-hidden border border-brand-dark/10 card-hover flex flex-col justify-between group ${isRented ? 'opacity-80' : ''}`;
@@ -151,13 +111,6 @@ function renderProperties() {
                 <button class="open-calc-trigger px-3 py-2.5 rounded-xl bg-brand-accent/15 hover:bg-brand-accent text-brand-accent hover:text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer" data-id="${item.id}">
                     <i data-lucide="calculator" class="w-4 h-4"></i><span>Tính giá</span>
                 </button>
-                ${currentUser ? `
-                <button class="toggle-status-btn p-2.5 rounded-xl ${isRented ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'} transition cursor-pointer" data-id="${item.id}" title="Đổi trạng thái">
-                    <i data-lucide="${isRented ? 'rotate-ccw' : 'check-circle-2'}" class="w-4 h-4"></i>
-                </button>
-                <button class="delete-prop-btn p-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer" data-id="${item.id}">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>` : ''}
             </div>
         `;
         grid.appendChild(card);
@@ -167,8 +120,6 @@ function renderProperties() {
     document.querySelectorAll('.view-detail-trigger').forEach(b => b.onclick = () => openDetailModal(b.dataset.id, false));
     document.querySelectorAll('.open-calc-trigger').forEach(b => b.onclick = () => openDetailModal(b.dataset.id, true));
     document.querySelectorAll('.toggle-save-btn').forEach(b => b.onclick = (e) => { e.stopPropagation(); toggleSaved(b.dataset.id); });
-    document.querySelectorAll('.toggle-status-btn').forEach(b => b.onclick = () => togglePropertyStatus(b.dataset.id));
-    document.querySelectorAll('.delete-prop-btn').forEach(b => b.onclick = () => deleteProperty(b.dataset.id));
 }
 
 document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -212,7 +163,7 @@ document.getElementById('open-saved-modal').onclick = () => {
 };
 document.getElementById('close-saved-modal').onclick = () => document.getElementById('saved-modal').classList.add('hidden');
 
-// TÍNH THỬ GIÁ PHÒNG HÀNG THÁNG
+// Tính thử giá phòng hàng tháng
 function recalculateMonthlyCost() {
     if (!activeModalItem) return;
     const rentVnd = (parseFloat(activeModalItem.price) || 0) * 1000000;
@@ -278,8 +229,14 @@ function showModalWithData(item, scrollToCalc = false) {
     document.getElementById('lead-success-msg').classList.add('hidden');
     const videoWrapper = document.getElementById('modal-video-wrapper');
     const videoEl = document.getElementById('modal-video');
-    if (item.video && item.video.trim() !== '') { videoEl.src = item.video; videoWrapper.classList.remove('hidden'); }
-    else { videoEl.pause(); videoEl.src = ''; videoWrapper.classList.add('hidden'); }
+    if (item.video && item.video.trim() !== '') {
+        videoEl.src = item.video;
+        videoWrapper.classList.remove('hidden');
+    } else {
+        videoEl.pause();
+        videoEl.src = '';
+        videoWrapper.classList.add('hidden');
+    }
 
     const images = (item.images && item.images.length > 0) ? item.images : [item.image, item.image2, item.image3].filter(u => u && u.trim() !== '');
     const mainImg = document.getElementById('modal-img');
@@ -296,7 +253,9 @@ function showModalWithData(item, scrollToCalc = false) {
                 img.classList.replace('border-transparent', 'border-brand-accent');
             };
         });
-    } else thumbsContainer.classList.add('hidden');
+    } else {
+        thumbsContainer.classList.add('hidden');
+    }
 
     document.getElementById('modal-location').textContent = item.location || 'TP. Thủ Đức';
     const projBadge = document.getElementById('modal-project-badge');
@@ -346,160 +305,17 @@ const openDetailModal = (id, scrollToCalc = false) => {
 };
 
 document.getElementById('close-detail-modal').onclick = closeDetailModal;
-
 document.getElementById('detail-modal').onclick = (e) => {
     if (e.target === e.currentTarget) closeDetailModal();
 };
 document.getElementById('saved-modal').onclick = (e) => {
     if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
 };
-document.getElementById('login-modal').onclick = (e) => {
-    if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
-};
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         closeDetailModal();
         document.getElementById('saved-modal').classList.add('hidden');
-        document.getElementById('login-modal').classList.add('hidden');
     }
 });
-
-// Hộp thư khách hàng Real-time cho Admin
-function listenToLeads() {
-    const q = query(collection(db, "leads"), orderBy("createdAt", "desc"));
-    unsubscribeLeads = onSnapshot(q, (snapshot) => {
-        const leads = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        const unreadCount = leads.filter(l => l.status === 'new').length;
-        document.getElementById('admin-unread-pill').textContent = `${unreadCount} mới`;
-        const navBadge = document.getElementById('nav-leads-badge');
-        if (unreadCount > 0) {
-            document.getElementById('nav-new-leads-count').textContent = unreadCount;
-            navBadge.classList.remove('hidden');
-            navBadge.classList.add('flex');
-        } else {
-            navBadge.classList.add('hidden');
-            navBadge.classList.remove('flex');
-        }
-        const listEl = document.getElementById('leads-list'), emptyEl = document.getElementById('leads-empty');
-        if (leads.length === 0) { emptyEl.classList.remove('hidden'); listEl.innerHTML = ''; return; }
-        emptyEl.classList.add('hidden');
-
-        listEl.innerHTML = leads.map(lead => {
-            const isNew = lead.status === 'new';
-            const timeStr = lead.createdAt?.toDate ? lead.createdAt.toDate().toLocaleString('vi-VN') : 'Vừa xong';
-            const cleanPhone = (lead.phone || '').replace(/\s+/g, '');
-            return `
-                <div class="p-4 rounded-2xl border ${isNew ? 'bg-amber-50/70 border-brand-accent/40' : 'bg-brand-cream/60 border-brand-dark/10'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            ${isNew ? `<span class="px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] font-bold uppercase">Mới</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Đã gọi</span>`}
-                            <strong class="text-sm text-brand-dark">${lead.name}</strong>
-                            <span class="text-sm font-bold text-brand-accent">• ${lead.phone}</span>
-                            <span class="text-[11px] text-brand-dark/50">(${timeStr})</span>
-                        </div>
-                        <p class="text-xs text-brand-dark/75">Quan tâm: <strong>${lead.propertyTitle || 'Căn hộ'}</strong></p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <a href="tel:${cleanPhone}" class="px-3 py-1.5 rounded-xl bg-brand-dark text-white text-xs font-semibold hover:bg-brand-green transition">Gọi ngay</a>
-                        <a href="https://zalo.me/${cleanPhone}" target="_blank" class="px-3 py-1.5 rounded-xl bg-brand-accent text-white text-xs font-semibold hover:bg-brand-accent/90 transition">Zalo</a>
-                        <button type="button" class="toggle-lead-btn px-3 py-1.5 rounded-xl border border-brand-dark/20 text-xs font-medium hover:bg-white transition cursor-pointer" data-id="${lead.id}" data-status="${lead.status}">${isNew ? 'Đánh dấu đã gọi' : 'Mở lại'}</button>
-                        <button type="button" class="delete-lead-btn p-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer" data-id="${lead.id}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-        lucide.createIcons();
-        listEl.querySelectorAll('.toggle-lead-btn').forEach(btn => btn.onclick = async () => updateDoc(doc(db, "leads", btn.dataset.id), { status: btn.dataset.status === 'new' ? 'contacted' : 'new' }));
-        listEl.querySelectorAll('.delete-lead-btn').forEach(btn => btn.onclick = async () => { if (confirm("Xóa thông tin khách này?")) await deleteDoc(doc(db, "leads", btn.dataset.id)); });
-    });
-}
-
-// Auth & CRUD
-const loginModal = document.getElementById('login-modal');
-document.getElementById('open-login-modal').onclick = () => loginModal.classList.remove('hidden');
-document.getElementById('close-login-modal').onclick = () => loginModal.classList.add('hidden');
-
-onAuthStateChanged(auth, (user) => {
-    currentUser = user;
-    document.getElementById('admin-panel').classList.toggle('hidden', !user);
-    document.getElementById('open-login-modal').textContent = user ? "Đang đăng nhập (Admin)" : "Quản trị viên";
-    if (user) listenToLeads();
-    else if (unsubscribeLeads) { unsubscribeLeads(); unsubscribeLeads = null; document.getElementById('nav-leads-badge').classList.add('hidden'); }
-    renderProperties();
-});
-
-document.getElementById('login-form').onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-        await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-password').value);
-        loginModal.classList.add('hidden');
-    } catch {
-        const err = document.getElementById('login-error');
-        err.textContent = "Sai email hoặc mật khẩu!";
-        err.classList.remove('hidden');
-    }
-};
-document.getElementById('btn-logout').onclick = () => signOut(auth);
-
-function getFormData() {
-    return {
-        project: document.getElementById('prop-project').value.trim(),
-        location: document.getElementById('prop-location').value.trim(),
-        unitCode: document.getElementById('prop-unit-code').value.trim(),
-        block: document.getElementById('prop-block').value.trim(),
-        floor: document.getElementById('prop-floor').value.trim(),
-        showUnit: document.getElementById('prop-show-unit').checked,
-        area: parseInt(document.getElementById('prop-area').value) || '',
-        bedrooms: document.getElementById('prop-bedrooms').value,
-        bathrooms: document.getElementById('prop-bathrooms').value,
-        furniture: document.getElementById('prop-furniture').value,
-        balcony: document.getElementById('prop-balcony').value,
-        door: document.getElementById('prop-door').value,
-        corner: document.getElementById('prop-corner').checked,
-        image: uploadedImages[0] || '',
-        images: [...uploadedImages],
-        video: uploadedVideo,
-        title: document.getElementById('prop-title').value.trim(),
-        price: parseFloat(document.getElementById('prop-price').value) || '',
-        deposit: document.getElementById('prop-deposit').value.trim(),
-        desc: document.getElementById('prop-desc').value.trim(),
-        status: 'available'
-    };
-}
-
-document.getElementById('btn-preview-prop').onclick = () => showModalWithData(getFormData(), false);
-
-document.getElementById('add-property-form').onsubmit = async (e) => {
-    e.preventDefault();
-    if (isUploading) return alert("Chờ tải ảnh/video xong rồi mới đăng tin anh nhé!");
-    if (uploadedImages.length === 0) return alert("Anh vui lòng chọn ít nhất 1 ảnh nhé!");
-    const btn = document.getElementById('btn-submit-prop');
-    btn.disabled = true; btn.textContent = "Đang đăng tin...";
-    try {
-        const data = getFormData();
-        data.createdAt = serverTimestamp();
-        await addDoc(collection(db, "apartments"), data);
-        document.getElementById('add-property-form').reset();
-        uploadedImages = []; uploadedVideo = ""; renderMediaPreviews();
-        await loadProperties();
-        alert("Đã đăng tin thành công!");
-    } catch (err) { alert("Lỗi: " + err.message); }
-    finally { btn.disabled = false; btn.textContent = "Đăng tin"; }
-};
-
-async function togglePropertyStatus(id) {
-    const item = properties.find(p => p.id === id);
-    if (!item) return;
-    const nextStatus = item.status === 'rented' ? 'available' : 'rented';
-    await updateDoc(doc(db, "apartments", id), { status: nextStatus });
-    item.status = nextStatus;
-    renderProperties();
-}
-
-async function deleteProperty(id) {
-    if (!confirm("Anh chắc chắn muốn xóa căn này?")) return;
-    await deleteDoc(doc(db, "apartments", id));
-    await loadProperties();
-}
 
 loadProperties();

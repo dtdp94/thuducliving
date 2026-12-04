@@ -40,10 +40,6 @@
                 </div>
             </a>
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="#admin-leads-section" id="nav-leads-badge" class="hidden items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-full bg-red-600 text-white shadow animate-pulse">
-                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
-                    <span><span id="nav-new-leads-count">0</span> khách mới</span>
-                </a>
                 <button id="open-saved-modal" class="flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-full border border-brand-dark/20 hover:bg-brand-light transition cursor-pointer">
                     <i data-lucide="heart" class="w-4 h-4 text-brand-accent"></i>
                     <span class="hidden md:inline">Đã lưu</span>
@@ -100,155 +96,6 @@
         </div>
     </header>
 
-    <!-- KHU VỰC ADMIN -->
-    <section id="admin-panel" class="hidden max-w-5xl mx-auto px-4 sm:px-6 mb-20 w-full space-y-8">
-        <!-- Hộp thư Khách hàng để lại SĐT -->
-        <div id="admin-leads-section" class="bg-white rounded-3xl border border-brand-dark/15 shadow-xl overflow-hidden">
-            <div class="bg-brand-green text-brand-cream px-6 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Hộp thư khách hàng</span>
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold flex items-center gap-2">
-                        Danh sách khách để lại SĐT
-                        <span id="admin-unread-pill" class="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-brand-accent text-white">0 mới</span>
-                    </h2>
-                </div>
-                <button id="btn-logout" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
-                    <i data-lucide="log-out" class="w-4 h-4"></i> Đăng xuất
-                </button>
-            </div>
-            <div class="p-6 sm:p-8">
-                <div id="leads-empty" class="text-center py-8 text-sm text-brand-dark/60">Chưa có khách hàng nào để lại số điện thoại.</div>
-                <div id="leads-list" class="space-y-3"></div>
-            </div>
-        </div>
-
-        <!-- Form Đăng tin căn hộ mới -->
-        <div class="bg-white rounded-3xl border border-brand-dark/15 shadow-xl overflow-hidden">
-            <div class="bg-brand-dark text-brand-cream px-6 sm:px-8 py-5">
-                <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Chế độ Quản trị viên</span>
-                <h2 class="font-serif text-xl sm:text-2xl font-bold">Đăng tin căn hộ mới</h2>
-            </div>
-
-            <form id="add-property-form" class="p-6 sm:p-8 space-y-6">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Tên tòa nhà / Dự án</label>
-                        <input type="text" id="prop-project" placeholder="VD: Masteri Thảo Điền, Lumiere..." class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Khu vực / Địa chỉ <span class="text-red-500">*</span></label>
-                        <input type="text" id="prop-location" required placeholder="VD: Thảo Điền, Thủ Đức" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Mã căn</label>
-                        <input type="text" id="prop-unit-code" placeholder="VD: A-12.05" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Block / Tầng</label>
-                        <div class="grid grid-cols-2 gap-2">
-                            <input type="text" id="prop-block" placeholder="Tháp T1" class="w-full px-3 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                            <input type="text" id="prop-floor" placeholder="Tầng 12" class="w-full px-3 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Diện tích (m²) <span class="text-red-500">*</span></label>
-                        <input type="number" id="prop-area" required placeholder="VD: 55" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Số phòng ngủ <span class="text-red-500">*</span></label>
-                        <select id="prop-bedrooms" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
-                            <option value="Studio">Studio</option>
-                            <option value="1 phòng ngủ" selected>1 phòng ngủ</option>
-                            <option value="2 phòng ngủ">2 phòng ngủ</option>
-                            <option value="3 phòng ngủ">3 phòng ngủ</option>
-                            <option value="Duplex">Duplex</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Số WC</label>
-                        <select id="prop-bathrooms" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
-                            <option value="">Không chọn</option>
-                            <option value="1 WC">1 WC</option>
-                            <option value="2 WC">2 WC</option>
-                            <option value="3+ WC">3+ WC</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Nội thất</label>
-                        <select id="prop-furniture" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
-                            <option value="">Không chọn</option>
-                            <option value="Full nội thất cao cấp">Full nội thất cao cấp</option>
-                            <option value="Đầy đủ nội thất">Đầy đủ nội thất</option>
-                            <option value="Nội thất cơ bản">Nội thất cơ bản</option>
-                            <option value="Nhà trống">Nhà trống</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Hướng ban công</label>
-                        <select id="prop-balcony" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
-                            <option value="">Không chọn</option>
-                            <option value="Đông">Đông</option><option value="Tây">Tây</option><option value="Nam">Nam</option><option value="Bắc">Bắc</option>
-                            <option value="Đông Nam">Đông Nam</option><option value="Đông Bắc">Đông Bắc</option><option value="Tây Nam">Tây Nam</option><option value="Tây Bắc">Tây Bắc</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Hướng cửa chính</label>
-                        <select id="prop-door" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm bg-white">
-                            <option value="">Không chọn</option>
-                            <option value="Đông">Đông</option><option value="Tây">Tây</option><option value="Nam">Nam</option><option value="Bắc">Bắc</option>
-                            <option value="Đông Nam">Đông Nam</option><option value="Đông Bắc">Đông Bắc</option><option value="Tây Nam">Tây Nam</option><option value="Tây Bắc">Tây Bắc</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap gap-6">
-                    <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" id="prop-show-unit" class="w-4 h-4 accent-brand-dark"> Hiển thị mã căn</label>
-                    <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" id="prop-corner" class="w-4 h-4 accent-brand-dark"> Căn góc 2 mặt thoáng</label>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-brand-dark mb-2">Hình ảnh & Video thực tế <span class="text-red-500">*</span></label>
-                    <label for="media-file-input" class="flex flex-col items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-brand-accent/60 bg-amber-50/60 hover:bg-amber-50 transition cursor-pointer">
-                        <span class="text-sm font-bold text-brand-dark">Bấm chọn Hình ảnh hoặc Video từ máy</span>
-                        <span class="text-xs text-brand-dark/60 mt-1">Tấm ảnh đầu tiên sẽ làm ảnh bìa</span>
-                        <input type="file" id="media-file-input" multiple accept="image/*,video/*" class="hidden">
-                    </label>
-                    <div id="upload-status" class="hidden mt-3 p-3 rounded-xl bg-brand-light/70 text-xs font-medium flex items-center gap-2">
-                        <div class="w-4 h-4 border-2 border-brand-dark/30 border-t-brand-dark rounded-full animate-spin"></div>
-                        <span id="upload-status-text">Đang tải lên...</span>
-                    </div>
-                    <div id="uploaded-media-preview" class="mt-3 grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Tiêu đề tin đăng <span class="text-red-500">*</span></label>
-                    <input type="text" id="prop-title" required placeholder="VD: Căn hộ 2PN Masteri Thảo Điền full nội thất đẹp" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Giá thuê (Triệu/tháng) <span class="text-red-500">*</span></label>
-                        <input type="number" step="0.1" id="prop-price" required placeholder="VD: 12.5" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Tiền cọc</label>
-                        <input type="text" id="prop-deposit" placeholder="VD: Cọc 2 tháng" class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-brand-dark/70 mb-1.5">Mô tả chi tiết <span class="text-red-500">*</span></label>
-                    <textarea id="prop-desc" rows="4" maxlength="1500" required class="w-full px-4 py-3 rounded-xl border border-brand-dark/20 text-sm"></textarea>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <button type="button" id="btn-preview-prop" class="py-3.5 rounded-2xl bg-brand-light font-bold text-sm cursor-pointer">Xem trước</button>
-                    <button type="submit" id="btn-submit-prop" class="py-3.5 rounded-2xl bg-brand-accent text-white font-bold text-sm shadow-lg cursor-pointer">Đăng tin</button>
-                </div>
-            </form>
-        </div>
-    </section>
-
     <!-- Danh sách Căn hộ -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-24 flex-1 w-full">
         <div id="loading-state" class="text-center py-20">
@@ -266,10 +113,7 @@
     <footer class="border-t border-brand-dark/10 bg-brand-light/50 py-10 px-4 sm:px-6 mt-auto">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-brand-dark/60">
             <div><span class="font-serif font-bold text-brand-dark text-base">Thủ Đức Living</span> — Cho thuê căn hộ cao cấp TP. Thủ Đức.</div>
-            <div class="flex items-center gap-6">
-                <span>© 2026 All rights reserved.</span>
-                <button id="open-login-modal" class="hover:text-brand-dark font-medium underline underline-offset-4 cursor-pointer">Quản trị viên</button>
-            </div>
+            <div>© 2026 All rights reserved.</div>
         </div>
     </footer>
 
@@ -398,27 +242,6 @@
             <h3 class="font-serif text-2xl font-bold text-brand-dark mb-1">Căn hộ đã lưu</h3>
             <p class="text-sm text-brand-dark/60 mb-5">Danh sách các căn hộ anh/chị đã đánh dấu yêu thích.</p>
             <div id="saved-list-container" class="space-y-3"></div>
-        </div>
-    </div>
-
-    <!-- Modal Login Admin -->
-    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-brand-dark/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative">
-            <button id="close-login-modal" class="absolute top-5 right-5 text-brand-dark/50 hover:text-brand-dark cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
-            <h3 class="font-serif text-2xl font-bold text-brand-dark mb-1">Đăng nhập Quản trị</h3>
-            <p class="text-sm text-brand-dark/60 mb-6">Chỉ chủ sở hữu mới có quyền thêm/xóa sản phẩm & xem hộp thư khách.</p>
-            <form id="login-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-brand-dark/70 mb-1.5">Email Admin</label>
-                    <input type="email" id="login-email" required class="w-full px-4 py-3 rounded-xl border border-brand-dark/20">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-brand-dark/70 mb-1.5">Mật khẩu</label>
-                    <input type="password" id="login-password" required class="w-full px-4 py-3 rounded-xl border border-brand-dark/20">
-                </div>
-                <p id="login-error" class="text-xs text-red-600 hidden"></p>
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-dark text-white font-semibold hover:bg-brand-green transition cursor-pointer">Đăng nhập</button>
-            </form>
         </div>
     </div>
 
