@@ -40,6 +40,10 @@
                 </div>
             </a>
             <div class="flex items-center gap-2 sm:gap-3">
+                <a href="#admin-leads-section" id="nav-leads-badge" class="hidden items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-full bg-red-600 text-white shadow animate-pulse">
+                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                    <span><span id="nav-new-leads-count">0</span> khách mới</span>
+                </a>
                 <button id="open-saved-modal" class="flex items-center gap-1.5 text-sm font-medium px-3 py-2 rounded-full border border-brand-dark/20 hover:bg-brand-light transition cursor-pointer">
                     <i data-lucide="heart" class="w-4 h-4 text-brand-accent"></i>
                     <span class="hidden md:inline">Đã lưu</span>
@@ -97,16 +101,32 @@
     </header>
 
     <!-- KHU VỰC ADMIN -->
-    <section id="admin-panel" class="hidden max-w-4xl mx-auto px-4 sm:px-6 mb-20 w-full">
-        <div class="bg-white rounded-3xl border border-brand-dark/15 shadow-xl overflow-hidden">
-            <div class="bg-brand-dark text-brand-cream px-6 sm:px-8 py-5 flex items-center justify-between">
+    <section id="admin-panel" class="hidden max-w-5xl mx-auto px-4 sm:px-6 mb-20 w-full space-y-8">
+        <!-- Hộp thư Khách hàng để lại SĐT -->
+        <div id="admin-leads-section" class="bg-white rounded-3xl border border-brand-dark/15 shadow-xl overflow-hidden">
+            <div class="bg-brand-green text-brand-cream px-6 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Chế độ Quản trị viên</span>
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold">Đăng tin căn hộ mới</h2>
+                    <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Hộp thư khách hàng</span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold flex items-center gap-2">
+                        Danh sách khách để lại SĐT
+                        <span id="admin-unread-pill" class="text-xs font-sans font-bold px-2.5 py-0.5 rounded-full bg-brand-accent text-white">0 mới</span>
+                    </h2>
                 </div>
                 <button id="btn-logout" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
                     <i data-lucide="log-out" class="w-4 h-4"></i> Đăng xuất
                 </button>
+            </div>
+            <div class="p-6 sm:p-8">
+                <div id="leads-empty" class="text-center py-8 text-sm text-brand-dark/60">Chưa có khách hàng nào để lại số điện thoại.</div>
+                <div id="leads-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Form Đăng tin căn hộ mới -->
+        <div class="bg-white rounded-3xl border border-brand-dark/15 shadow-xl overflow-hidden">
+            <div class="bg-brand-dark text-brand-cream px-6 sm:px-8 py-5">
+                <span class="text-[11px] uppercase tracking-widest text-brand-accent font-bold">Chế độ Quản trị viên</span>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold">Đăng tin căn hộ mới</h2>
             </div>
 
             <form id="add-property-form" class="p-6 sm:p-8 space-y-6">
@@ -253,7 +273,7 @@
         </div>
     </footer>
 
-    <!-- Modal Chi Tiết + Tính Thử Giá Phòng -->
+    <!-- Modal Chi Tiết + Tính Thử Giá Phòng + Để lại SĐT tư vấn -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-brand-dark/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div id="detail-modal-scroll" class="bg-brand-cream rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-brand-dark/10 relative">
             <button id="close-detail-modal" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/95 text-brand-dark flex items-center justify-center shadow-md hover:bg-brand-dark hover:text-white transition cursor-pointer">
@@ -287,61 +307,73 @@
                             <span class="w-7 h-7 rounded-lg bg-brand-accent/15 text-brand-accent flex items-center justify-center"><i data-lucide="calculator" class="w-4 h-4"></i></span>
                             Tính thử tổng chi phí phòng / tháng
                         </h4>
-                        <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-light text-brand-dark/70">Tùy chỉnh theo nhu cầu</span>
+                        <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-light text-brand-dark/70">Miễn phí quản lý</span>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs mb-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs mb-4">
                         <div>
                             <label class="block text-brand-dark/70 font-medium mb-1">Số kWh điện/tháng</label>
-                            <input type="number" id="calc-elec" value="150" min="0" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium">
+                            <input type="number" id="calc-elec" value="100" min="0" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium focus:outline-none focus:border-brand-dark">
                         </div>
                         <div>
                             <label class="block text-brand-dark/70 font-medium mb-1">Đơn giá điện (đ/kWh)</label>
-                            <input type="number" id="calc-elec-rate" value="3800" min="0" step="100" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium">
+                            <input type="number" id="calc-elec-rate" value="3800" min="0" step="100" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium focus:outline-none focus:border-brand-dark">
                         </div>
                         <div>
-                            <label class="block text-brand-dark/70 font-medium mb-1">Số người ở (Nước/DV)</label>
-                            <input type="number" id="calc-people" value="2" min="1" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium">
+                            <label class="block text-brand-dark/70 font-medium mb-1">Số người ở</label>
+                            <input type="number" id="calc-people" value="2" min="1" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium focus:outline-none focus:border-brand-dark">
                         </div>
                         <div>
                             <label class="block text-brand-dark/70 font-medium mb-1">Số xe máy gửi</label>
-                            <input type="number" id="calc-bikes" value="1" min="0" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-brand-dark/70 font-medium mb-1">Phí quản lý (nghìn đ)</label>
-                            <input type="number" id="calc-mgmt" value="0" min="0" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium">
-                        </div>
-                        <div>
-                            <label class="block text-brand-dark/70 font-medium mb-1">Wifi / Rác (nghìn đ)</label>
-                            <input type="number" id="calc-wifi" value="0" min="0" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium">
+                            <input type="number" id="calc-bikes" value="1" min="0" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium focus:outline-none focus:border-brand-dark">
                         </div>
                     </div>
 
-                    <div class="bg-brand-cream/80 rounded-xl p-3.5 space-y-1.5 text-xs border border-brand-dark/10 mb-3">
-                        <div class="flex justify-between text-brand-dark/80"><span>• Tiền thuê căn hộ cố định:</span><span id="breakdown-rent" class="font-semibold">0 đ</span></div>
-                        <div class="flex justify-between text-brand-dark/80"><span>• Tiền điện dự kiến:</span><span id="breakdown-elec" class="font-semibold">0 đ</span></div>
-                        <div class="flex justify-between text-brand-dark/80"><span>• Tiền nước & dịch vụ chung (100k/người):</span><span id="breakdown-water" class="font-semibold">0 đ</span></div>
-                        <div class="flex justify-between text-brand-dark/80"><span>• Phí giữ xe & phí khác:</span><span id="breakdown-other" class="font-semibold">0 đ</span></div>
+                    <div class="bg-brand-cream/80 rounded-xl p-3.5 space-y-1.5 text-xs border border-brand-dark/10">
+                        <div class="flex justify-between text-brand-dark/80">
+                            <span>• Tiền thuê căn hộ cố định:</span>
+                            <span id="breakdown-rent" class="font-semibold">0 đ</span>
+                        </div>
+                        <div class="flex justify-between text-brand-dark/80">
+                            <span>• Tiền điện dự kiến:</span>
+                            <span id="breakdown-elec" class="font-semibold">0 đ</span>
+                        </div>
+                        <div class="flex justify-between text-brand-dark/80">
+                            <span>• Tiền nước (150k / người):</span>
+                            <span id="breakdown-water" class="font-semibold">0 đ</span>
+                        </div>
+                        <div class="flex justify-between text-brand-dark/80">
+                            <span>• Phí Wifi & Rác (150k / người):</span>
+                            <span id="breakdown-wifi" class="font-semibold">0 đ</span>
+                        </div>
+                        <div class="flex justify-between text-brand-dark/80">
+                            <span>• Phí giữ xe máy (100k / xe):</span>
+                            <span id="breakdown-bike" class="font-semibold">0 đ</span>
+                        </div>
                         <div class="flex items-center justify-between pt-2.5 mt-2 border-t border-brand-dark/15 text-sm">
                             <span class="font-bold text-brand-dark">Tổng chi phí dự kiến / tháng:</span>
                             <strong id="calc-total-display" class="font-serif text-xl text-brand-accent">0 đ</strong>
                         </div>
                     </div>
-
-                    <button type="button" id="send-estimate-zalo" class="w-full py-2.5 px-4 rounded-xl bg-brand-light hover:bg-brand-dark hover:text-white text-brand-dark text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer">
-                        <i data-lucide="send" class="w-3.5 h-3.5"></i> Gửi bảng dự toán chi phí này qua Zalo
-                    </button>
                 </div>
 
-                <!-- Đặt lịch xem phòng -->
-                <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-brand-light/60 border border-brand-dark/10">
-                    <h4 class="text-xs uppercase tracking-wider font-bold text-brand-dark mb-3 flex items-center gap-1.5">
-                        <i data-lucide="calendar-clock" class="w-4 h-4 text-brand-accent"></i> Đặt lịch hẹn xem phòng thực tế
+                <!-- KHÁCH ĐỂ LẠI SĐT ĐỂ NHÂN VIÊN TƯ VẤN -->
+                <div class="mb-6 p-5 rounded-2xl bg-brand-light/70 border border-brand-dark/15">
+                    <h4 class="text-xs uppercase tracking-wider font-bold text-brand-dark mb-1 flex items-center gap-1.5">
+                        <i data-lucide="phone-forwarded" class="w-4 h-4 text-brand-accent"></i> Quan tâm căn này? Để lại SĐT để chuyên viên tư vấn ngay
                     </h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <input type="text" id="visit-name" placeholder="Tên anh/chị" class="px-3 py-2 rounded-xl bg-white border border-brand-dark/15 text-xs">
-                        <input type="date" id="visit-date" class="px-3 py-2 rounded-xl bg-white border border-brand-dark/15 text-xs">
-                        <button type="button" id="send-visit-zalo" class="px-4 py-2 rounded-xl bg-brand-dark hover:bg-brand-green text-white text-xs font-semibold transition cursor-pointer">Gửi lịch qua Zalo</button>
+                    <p class="text-xs text-brand-dark/65 mb-3">Nhân viên Thủ Đức Living sẽ liên hệ tư vấn chi tiết & gửi thêm căn tương tự trong ít phút.</p>
+                    
+                    <form id="lead-capture-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="text" id="lead-name" required placeholder="Tên anh/chị *" class="px-3.5 py-2.5 rounded-xl bg-white border border-brand-dark/15 text-xs focus:outline-none focus:border-brand-dark">
+                        <input type="tel" id="lead-phone" required placeholder="Số điện thoại (Zalo) *" class="px-3.5 py-2.5 rounded-xl bg-white border border-brand-dark/15 text-xs focus:outline-none focus:border-brand-dark">
+                        <button type="submit" id="btn-submit-lead" class="px-4 py-2.5 rounded-xl bg-brand-dark hover:bg-brand-green text-white text-xs font-bold transition cursor-pointer shadow-sm">
+                            Nhận tư vấn ngay
+                        </button>
+                    </form>
+                    <div id="lead-success-msg" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+                        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                        <span>Đã gửi thông tin thành công! Chuyên viên sẽ gọi hoặc nhắn Zalo cho anh/chị ngay ạ.</span>
                     </div>
                 </div>
 
@@ -375,7 +407,7 @@
         <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative">
             <button id="close-login-modal" class="absolute top-5 right-5 text-brand-dark/50 hover:text-brand-dark cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             <h3 class="font-serif text-2xl font-bold text-brand-dark mb-1">Đăng nhập Quản trị</h3>
-            <p class="text-sm text-brand-dark/60 mb-6">Chỉ chủ sở hữu mới có quyền thêm/xóa sản phẩm.</p>
+            <p class="text-sm text-brand-dark/60 mb-6">Chỉ chủ sở hữu mới có quyền thêm/xóa sản phẩm & xem hộp thư khách.</p>
             <form id="login-form" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-brand-dark/70 mb-1.5">Email Admin</label>
@@ -394,10 +426,9 @@
     <!-- KẾT NỐI FIREBASE & CLOUDINARY -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, updateDoc, doc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        const CONTACT_ZALO = "0867065994";
         const CLOUDINARY_CLOUD_NAME = "r3ly0r6a";
         const CLOUDINARY_UPLOAD_PRESET = "thuduc_upload";
         const firebaseConfig = {
@@ -413,23 +444,15 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        let properties = [];
-        let uploadedImages = [];
-        let uploadedVideo = "";
-        let isUploading = false;
-        let activeModalItem = null;
-        let currentEstimatedTotal = 0;
+        let properties = [], uploadedImages = [], uploadedVideo = "", isUploading = false;
+        let activeModalItem = null, currentEstimatedTotal = 0;
         let savedIds = JSON.parse(localStorage.getItem('tdl_saved_ids') || '[]');
-        let currentUser = null;
-        let currentFilter = 'all';
-        let currentSearchQuery = '';
-        let onlyAvailable = false;
+        let currentUser = null, currentFilter = 'all', currentSearchQuery = '', onlyAvailable = false;
+        let unsubscribeLeads = null;
 
         lucide.createIcons();
 
-        function updateSavedBadge() {
-            document.getElementById('saved-count-badge').textContent = savedIds.length;
-        }
+        const updateSavedBadge = () => { document.getElementById('saved-count-badge').textContent = savedIds.length; };
         updateSavedBadge();
 
         // Upload Cloudinary
@@ -438,15 +461,13 @@
         const uploadStatusText = document.getElementById('upload-status-text');
         const mediaPreviewBox = document.getElementById('uploaded-media-preview');
 
-        mediaInput.addEventListener('change', async (e) => {
+        mediaInput.onchange = async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
             isUploading = true;
             uploadStatus.classList.remove('hidden');
-
             for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                const isVideo = file.type.startsWith('video/');
+                const file = files[i], isVideo = file.type.startsWith('video/');
                 uploadStatusText.textContent = `Đang tải lên (${i + 1}/${files.length}): ${file.name}...`;
                 const formData = new FormData();
                 formData.append('file', file);
@@ -454,34 +475,29 @@
                 try {
                     const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${isVideo ? 'video' : 'image'}/upload`, { method: 'POST', body: formData });
                     const data = await res.json();
-                    if (data.secure_url) {
-                        if (isVideo) uploadedVideo = data.secure_url;
-                        else uploadedImages.push(data.secure_url);
-                    }
-                } catch (err) {
-                    alert(`Lỗi tải file: ${err.message}`);
-                }
+                    if (data.secure_url) isVideo ? (uploadedVideo = data.secure_url) : uploadedImages.push(data.secure_url);
+                } catch (err) { alert(`Lỗi tải file: ${err.message}`); }
             }
             isUploading = false;
             uploadStatus.classList.add('hidden');
             mediaInput.value = '';
             renderMediaPreviews();
-        });
+        };
 
         function renderMediaPreviews() {
             mediaPreviewBox.innerHTML = '';
             if (uploadedVideo) {
-                const vidCard = document.createElement('div');
-                vidCard.className = "relative rounded-xl overflow-hidden border-2 border-brand-accent bg-black aspect-square";
-                vidCard.innerHTML = `<video src="${uploadedVideo}" class="w-full h-full object-cover opacity-80"></video><span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] font-bold">VIDEO</span><button type="button" id="remove-video-btn" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
-                mediaPreviewBox.appendChild(vidCard);
+                const d = document.createElement('div');
+                d.className = "relative rounded-xl overflow-hidden border-2 border-brand-accent bg-black aspect-square";
+                d.innerHTML = `<video src="${uploadedVideo}" class="w-full h-full object-cover opacity-80"></video><span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] font-bold">VIDEO</span><button type="button" id="remove-video-btn" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
+                mediaPreviewBox.appendChild(d);
                 document.getElementById('remove-video-btn').onclick = () => { uploadedVideo = ""; renderMediaPreviews(); };
             }
             uploadedImages.forEach((url, idx) => {
-                const imgCard = document.createElement('div');
-                imgCard.className = `relative rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-brand-dark' : 'border-brand-dark/15'} aspect-square`;
-                imgCard.innerHTML = `<img src="${url}" class="w-full h-full object-cover">${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-brand-dark/85 text-white text-[10px] text-center py-0.5 font-semibold">Ảnh bìa</span>` : `<button type="button" data-idx="${idx}" class="set-cover-btn absolute bottom-1 inset-x-1 bg-white/90 text-brand-dark text-[10px] py-0.5 rounded font-semibold cursor-pointer">Đặt làm bìa</button>`}<button type="button" data-idx="${idx}" class="remove-img-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
-                mediaPreviewBox.appendChild(imgCard);
+                const d = document.createElement('div');
+                d.className = `relative rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-brand-dark' : 'border-brand-dark/15'} aspect-square`;
+                d.innerHTML = `<img src="${url}" class="w-full h-full object-cover">${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-brand-dark/85 text-white text-[10px] text-center py-0.5 font-semibold">Ảnh bìa</span>` : `<button type="button" data-idx="${idx}" class="set-cover-btn absolute bottom-1 inset-x-1 bg-white/90 text-brand-dark text-[10px] py-0.5 rounded font-semibold cursor-pointer">Đặt làm bìa</button>`}<button type="button" data-idx="${idx}" class="remove-img-btn absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs cursor-pointer">✕</button>`;
+                mediaPreviewBox.appendChild(d);
             });
             document.querySelectorAll('.remove-img-btn').forEach(b => b.onclick = () => { uploadedImages.splice(parseInt(b.dataset.idx), 1); renderMediaPreviews(); });
             document.querySelectorAll('.set-cover-btn').forEach(b => b.onclick = () => { const [s] = uploadedImages.splice(parseInt(b.dataset.idx), 1); uploadedImages.unshift(s); renderMediaPreviews(); });
@@ -494,12 +510,8 @@
                 const snapshot = await getDocs(collection(db, "apartments"));
                 properties = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                 properties.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-            } catch (err) {
-                console.error("Lỗi tải dữ liệu:", err);
-            } finally {
-                loadingEl.classList.add('hidden');
-                renderProperties();
-            }
+            } catch (err) { console.error("Lỗi tải dữ liệu:", err); }
+            finally { loadingEl.classList.add('hidden'); renderProperties(); }
         }
 
         function renderProperties() {
@@ -515,23 +527,18 @@
                 if (onlyAvailable && item.status === 'rented') return false;
                 if (currentSearchQuery.trim() !== '') {
                     const q = currentSearchQuery.toLowerCase();
-                    const text = `${item.title || ''} ${item.project || ''} ${item.location || ''} ${item.desc || ''}`.toLowerCase();
-                    if (!text.includes(q)) return false;
+                    if (!`${item.title || ''} ${item.project || ''} ${item.location || ''} ${item.desc || ''}`.toLowerCase().includes(q)) return false;
                 }
                 return true;
             });
 
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
+            if (filtered.length === 0) { emptyState.classList.remove('hidden'); return; }
             emptyState.classList.add('hidden');
 
             filtered.forEach(item => {
                 const displayType = item.bedrooms || item.type || 'Căn hộ';
                 const coverImg = (item.images && item.images.length > 0) ? item.images[0] : item.image;
-                const isSaved = savedIds.includes(item.id);
-                const isRented = item.status === 'rented';
+                const isSaved = savedIds.includes(item.id), isRented = item.status === 'rented';
 
                 const card = document.createElement('div');
                 card.className = `bg-white rounded-3xl overflow-hidden border border-brand-dark/10 card-hover flex flex-col justify-between group ${isRented ? 'opacity-80' : ''}`;
@@ -630,7 +637,7 @@
         };
         document.getElementById('close-saved-modal').onclick = () => document.getElementById('saved-modal').classList.add('hidden');
 
-        // TÍNH THỬ GIÁ PHÒNG HÀNG THÁNG
+        // TÍNH THỬ GIÁ PHÒNG HÀNG THÁNG (Nước 150k/người, Wifi & Rác 150k/người, Xe 100k/xe, Miễn phí quản lý)
         function recalculateMonthlyCost() {
             if (!activeModalItem) return;
             const rentVnd = (parseFloat(activeModalItem.price) || 0) * 1000000;
@@ -638,51 +645,62 @@
             const elecRate = parseFloat(document.getElementById('calc-elec-rate').value) || 0;
             const elecTotal = elecKwh * elecRate;
             const people = parseFloat(document.getElementById('calc-people').value) || 0;
-            const waterTotal = people * 100000;
+            const waterTotal = people * 150000;
+            const wifiTotal = people * 150000;
             const bikes = parseFloat(document.getElementById('calc-bikes').value) || 0;
-            const mgmt = (parseFloat(document.getElementById('calc-mgmt').value) || 0) * 1000;
-            const wifi = (parseFloat(document.getElementById('calc-wifi').value) || 0) * 1000;
-            const otherTotal = (bikes * 150000) + mgmt + wifi;
+            const bikeTotal = bikes * 100000;
 
-            currentEstimatedTotal = rentVnd + elecTotal + waterTotal + otherTotal;
+            currentEstimatedTotal = rentVnd + elecTotal + waterTotal + wifiTotal + bikeTotal;
 
             document.getElementById('breakdown-rent').textContent = rentVnd.toLocaleString('vi-VN') + ' đ';
             document.getElementById('breakdown-elec').textContent = elecTotal.toLocaleString('vi-VN') + ' đ';
             document.getElementById('breakdown-water').textContent = waterTotal.toLocaleString('vi-VN') + ' đ';
-            document.getElementById('breakdown-other').textContent = otherTotal.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('breakdown-wifi').textContent = wifiTotal.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('breakdown-bike').textContent = bikeTotal.toLocaleString('vi-VN') + ' đ';
             document.getElementById('calc-total-display').textContent = currentEstimatedTotal.toLocaleString('vi-VN') + ' đ';
         }
 
-        ['calc-elec', 'calc-elec-rate', 'calc-people', 'calc-bikes', 'calc-mgmt', 'calc-wifi'].forEach(id => {
+        ['calc-elec', 'calc-elec-rate', 'calc-people', 'calc-bikes'].forEach(id => {
             document.getElementById(id).oninput = recalculateMonthlyCost;
         });
 
-        document.getElementById('send-estimate-zalo').onclick = () => {
-            if (!activeModalItem) return;
-            const msg = `Chào Thủ Đức Living, mình vừa tính thử chi phí căn "${activeModalItem.title}" (giá thuê ${activeModalItem.price} tr/tháng), tổng dự kiến khoảng ${currentEstimatedTotal.toLocaleString('vi-VN')} đ/tháng. Tư vấn giúp mình nhé!`;
-            window.open(`https://zalo.me/${CONTACT_ZALO}?text=${encodeURIComponent(msg)}`, '_blank');
-        };
-
-        document.getElementById('send-visit-zalo').onclick = () => {
-            if (!activeModalItem) return;
-            const name = document.getElementById('visit-name').value.trim() || 'Mình';
-            const date = document.getElementById('visit-date').value || 'thời gian sớm nhất';
-            const msg = `Chào Thủ Đức Living, ${name} muốn đặt lịch xem căn "${activeModalItem.title}" (${activeModalItem.price} tr/tháng) vào ngày ${date}.`;
-            window.open(`https://zalo.me/${CONTACT_ZALO}?text=${encodeURIComponent(msg)}`, '_blank');
+        // Khách để lại SĐT tư vấn
+        document.getElementById('lead-capture-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('lead-name').value.trim();
+            const phone = document.getElementById('lead-phone').value.trim();
+            const btn = document.getElementById('btn-submit-lead');
+            if (!name || !phone) return;
+            btn.disabled = true;
+            btn.textContent = "Đang gửi...";
+            try {
+                const propTitle = activeModalItem?.title || "Khách hỏi chung";
+                const propPrice = activeModalItem?.price ? `${activeModalItem.price} tr/tháng` : "";
+                const estText = currentEstimatedTotal > 0 ? ` (Dự toán: ${currentEstimatedTotal.toLocaleString('vi-VN')}đ)` : "";
+                await addDoc(collection(db, "leads"), {
+                    name, phone,
+                    propertyId: activeModalItem?.id || "",
+                    propertyTitle: `${propTitle} ${propPrice}${estText}`.trim(),
+                    status: "new",
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('lead-capture-form').reset();
+                document.getElementById('lead-success-msg').classList.remove('hidden');
+            } catch {
+                alert("Có lỗi khi gửi thông tin, anh/chị vui lòng bấm Nhắn Zalo hoặc Gọi trực tiếp giúp em nhé!");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Nhận tư vấn ngay";
+            }
         };
 
         function showModalWithData(item, scrollToCalc = false) {
             activeModalItem = item;
+            document.getElementById('lead-success-msg').classList.add('hidden');
             const videoWrapper = document.getElementById('modal-video-wrapper');
             const videoEl = document.getElementById('modal-video');
-            if (item.video && item.video.trim() !== '') {
-                videoEl.src = item.video;
-                videoWrapper.classList.remove('hidden');
-            } else {
-                videoEl.pause();
-                videoEl.src = '';
-                videoWrapper.classList.add('hidden');
-            }
+            if (item.video && item.video.trim() !== '') { videoEl.src = item.video; videoWrapper.classList.remove('hidden'); }
+            else { videoEl.pause(); videoEl.src = ''; videoWrapper.classList.add('hidden'); }
 
             const images = (item.images && item.images.length > 0) ? item.images : [item.image, item.image2, item.image3].filter(u => u && u.trim() !== '');
             const mainImg = document.getElementById('modal-img');
@@ -699,9 +717,7 @@
                         img.classList.replace('border-transparent', 'border-brand-accent');
                     };
                 });
-            } else {
-                thumbsContainer.classList.add('hidden');
-            }
+            } else thumbsContainer.classList.add('hidden');
 
             document.getElementById('modal-location').textContent = item.location || 'TP. Thủ Đức';
             const projBadge = document.getElementById('modal-project-badge');
@@ -739,24 +755,70 @@
             lucide.createIcons();
             document.getElementById('detail-modal').classList.remove('hidden');
 
-            if (scrollToCalc) {
-                setTimeout(() => {
-                    document.getElementById('cost-calculator-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }, 100);
-            }
+            if (scrollToCalc) setTimeout(() => document.getElementById('cost-calculator-box').scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
         }
 
-        function openDetailModal(id, scrollToCalc = false) {
+        const openDetailModal = (id, scrollToCalc = false) => {
             const item = properties.find(p => p.id === id);
             if (item) showModalWithData(item, scrollToCalc);
-        }
+        };
 
         document.getElementById('close-detail-modal').onclick = () => {
             document.getElementById('modal-video').pause();
             document.getElementById('detail-modal').classList.add('hidden');
         };
 
-        // Admin Auth & CRUD
+        // Hộp thư khách hàng Real-time cho Admin
+        function listenToLeads() {
+            const q = query(collection(db, "leads"), orderBy("createdAt", "desc"));
+            unsubscribeLeads = onSnapshot(q, (snapshot) => {
+                const leads = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                const unreadCount = leads.filter(l => l.status === 'new').length;
+                document.getElementById('admin-unread-pill').textContent = `${unreadCount} mới`;
+                const navBadge = document.getElementById('nav-leads-badge');
+                if (unreadCount > 0) {
+                    document.getElementById('nav-new-leads-count').textContent = unreadCount;
+                    navBadge.classList.remove('hidden');
+                    navBadge.classList.add('flex');
+                } else {
+                    navBadge.classList.add('hidden');
+                    navBadge.classList.remove('flex');
+                }
+                const listEl = document.getElementById('leads-list'), emptyEl = document.getElementById('leads-empty');
+                if (leads.length === 0) { emptyEl.classList.remove('hidden'); listEl.innerHTML = ''; return; }
+                emptyEl.classList.add('hidden');
+
+                listEl.innerHTML = leads.map(lead => {
+                    const isNew = lead.status === 'new';
+                    const timeStr = lead.createdAt?.toDate ? lead.createdAt.toDate().toLocaleString('vi-VN') : 'Vừa xong';
+                    const cleanPhone = (lead.phone || '').replace(/\s+/g, '');
+                    return `
+                        <div class="p-4 rounded-2xl border ${isNew ? 'bg-amber-50/70 border-brand-accent/40' : 'bg-brand-cream/60 border-brand-dark/10'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${isNew ? `<span class="px-2 py-0.5 rounded bg-brand-accent text-white text-[10px] font-bold uppercase">Mới</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Đã gọi</span>`}
+                                    <strong class="text-sm text-brand-dark">${lead.name}</strong>
+                                    <span class="text-sm font-bold text-brand-accent">• ${lead.phone}</span>
+                                    <span class="text-[11px] text-brand-dark/50">(${timeStr})</span>
+                                </div>
+                                <p class="text-xs text-brand-dark/75">Quan tâm: <strong>${lead.propertyTitle || 'Căn hộ'}</strong></p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <a href="tel:${cleanPhone}" class="px-3 py-1.5 rounded-xl bg-brand-dark text-white text-xs font-semibold hover:bg-brand-green transition">Gọi ngay</a>
+                                <a href="https://zalo.me/${cleanPhone}" target="_blank" class="px-3 py-1.5 rounded-xl bg-brand-accent text-white text-xs font-semibold hover:bg-brand-accent/90 transition">Zalo</a>
+                                <button type="button" class="toggle-lead-btn px-3 py-1.5 rounded-xl border border-brand-dark/20 text-xs font-medium hover:bg-white transition cursor-pointer" data-id="${lead.id}" data-status="${lead.status}">${isNew ? 'Đánh dấu đã gọi' : 'Mở lại'}</button>
+                                <button type="button" class="delete-lead-btn p-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition cursor-pointer" data-id="${lead.id}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+                listEl.querySelectorAll('.toggle-lead-btn').forEach(btn => btn.onclick = async () => updateDoc(doc(db, "leads", btn.dataset.id), { status: btn.dataset.status === 'new' ? 'contacted' : 'new' }));
+                listEl.querySelectorAll('.delete-lead-btn').forEach(btn => btn.onclick = async () => { if (confirm("Xóa thông tin khách này?")) await deleteDoc(doc(db, "leads", btn.dataset.id)); });
+            });
+        }
+
+        // Auth & CRUD
         const loginModal = document.getElementById('login-modal');
         document.getElementById('open-login-modal').onclick = () => loginModal.classList.remove('hidden');
         document.getElementById('close-login-modal').onclick = () => loginModal.classList.add('hidden');
@@ -765,6 +827,8 @@
             currentUser = user;
             document.getElementById('admin-panel').classList.toggle('hidden', !user);
             document.getElementById('open-login-modal').textContent = user ? "Đang đăng nhập (Admin)" : "Quản trị viên";
+            if (user) listenToLeads();
+            else if (unsubscribeLeads) { unsubscribeLeads(); unsubscribeLeads = null; document.getElementById('nav-leads-badge').classList.add('hidden'); }
             renderProperties();
         });
 
@@ -814,24 +878,17 @@
             if (isUploading) return alert("Chờ tải ảnh/video xong rồi mới đăng tin anh nhé!");
             if (uploadedImages.length === 0) return alert("Anh vui lòng chọn ít nhất 1 ảnh nhé!");
             const btn = document.getElementById('btn-submit-prop');
-            btn.disabled = true;
-            btn.textContent = "Đang đăng tin...";
+            btn.disabled = true; btn.textContent = "Đang đăng tin...";
             try {
                 const data = getFormData();
                 data.createdAt = serverTimestamp();
                 await addDoc(collection(db, "apartments"), data);
                 document.getElementById('add-property-form').reset();
-                uploadedImages = [];
-                uploadedVideo = "";
-                renderMediaPreviews();
+                uploadedImages = []; uploadedVideo = ""; renderMediaPreviews();
                 await loadProperties();
                 alert("Đã đăng tin thành công!");
-            } catch (err) {
-                alert("Lỗi: " + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "Đăng tin";
-            }
+            } catch (err) { alert("Lỗi: " + err.message); }
+            finally { btn.disabled = false; btn.textContent = "Đăng tin"; }
         };
 
         async function togglePropertyStatus(id) {
