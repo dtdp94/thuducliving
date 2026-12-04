@@ -300,7 +300,7 @@
                     <p id="modal-desc" class="text-brand-dark/80 text-sm sm:text-base leading-relaxed whitespace-pre-line"></p>
                 </div>
 
-                <!-- TÍNH THỬ GIÁ PHÒNG HÀNG THÁNG -->
+                <!-- TÍNH THỬ GIÁ PHÒNG HÀNG THÁNG (GỌN 3 Ô NHẬP LIỆU, ĐƠN GIÁ ĐIỆN NGẦM 3.800Đ/KWH) -->
                 <div id="cost-calculator-box" class="mb-6 p-5 sm:p-6 rounded-2xl bg-white border-2 border-brand-accent/40 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <h4 class="text-sm uppercase tracking-wider font-bold text-brand-dark flex items-center gap-2">
@@ -310,14 +310,10 @@
                         <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-light text-brand-dark/70">Miễn phí quản lý</span>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs mb-4">
+                    <div class="grid grid-cols-3 gap-3 text-xs mb-4">
                         <div>
                             <label class="block text-brand-dark/70 font-medium mb-1">Số kWh điện/tháng</label>
                             <input type="number" id="calc-elec" value="100" min="0" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium focus:outline-none focus:border-brand-dark">
-                        </div>
-                        <div>
-                            <label class="block text-brand-dark/70 font-medium mb-1">Đơn giá điện (đ/kWh)</label>
-                            <input type="number" id="calc-elec-rate" value="3800" min="0" step="100" class="w-full px-3 py-2 rounded-xl border border-brand-dark/20 font-medium focus:outline-none focus:border-brand-dark">
                         </div>
                         <div>
                             <label class="block text-brand-dark/70 font-medium mb-1">Số người ở</label>
@@ -335,7 +331,7 @@
                             <span id="breakdown-rent" class="font-semibold">0 đ</span>
                         </div>
                         <div class="flex justify-between text-brand-dark/80">
-                            <span>• Tiền điện dự kiến:</span>
+                            <span>• Tiền điện (3.800đ / kWh):</span>
                             <span id="breakdown-elec" class="font-semibold">0 đ</span>
                         </div>
                         <div class="flex justify-between text-brand-dark/80">
@@ -431,6 +427,8 @@
 
         const CLOUDINARY_CLOUD_NAME = "r3ly0r6a";
         const CLOUDINARY_UPLOAD_PRESET = "thuduc_upload";
+        const ELECTRICITY_RATE = 3800; // Quy định ngầm đơn giá điện 3.800đ / kWh
+
         const firebaseConfig = {
             apiKey: "AIzaSyDinDMEBkD2JmRI8Jzyo3PAAXOnUqZVkaw",
             authDomain: "thuduc-living.firebaseapp.com",
@@ -637,13 +635,12 @@
         };
         document.getElementById('close-saved-modal').onclick = () => document.getElementById('saved-modal').classList.add('hidden');
 
-        // TÍNH THỬ GIÁ PHÒNG HÀNG THÁNG (Nước 150k/người, Wifi & Rác 150k/người, Xe 100k/xe, Miễn phí quản lý)
+        // TÍNH THỬ GIÁ PHÒNG HÀNG THÁNG (Điện 3.800đ/kWh, Nước 150k/người, Wifi & Rác 150k/người, Xe 100k/xe)
         function recalculateMonthlyCost() {
             if (!activeModalItem) return;
             const rentVnd = (parseFloat(activeModalItem.price) || 0) * 1000000;
             const elecKwh = parseFloat(document.getElementById('calc-elec').value) || 0;
-            const elecRate = parseFloat(document.getElementById('calc-elec-rate').value) || 0;
-            const elecTotal = elecKwh * elecRate;
+            const elecTotal = elecKwh * ELECTRICITY_RATE;
             const people = parseFloat(document.getElementById('calc-people').value) || 0;
             const waterTotal = people * 150000;
             const wifiTotal = people * 150000;
@@ -660,7 +657,7 @@
             document.getElementById('calc-total-display').textContent = currentEstimatedTotal.toLocaleString('vi-VN') + ' đ';
         }
 
-        ['calc-elec', 'calc-elec-rate', 'calc-people', 'calc-bikes'].forEach(id => {
+        ['calc-elec', 'calc-people', 'calc-bikes'].forEach(id => {
             document.getElementById(id).oninput = recalculateMonthlyCost;
         });
 
