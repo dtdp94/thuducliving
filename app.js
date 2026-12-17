@@ -124,7 +124,20 @@ document.getElementById('app').innerHTML = `
 
             <div class="bg-black">
                 <div id="modal-video-wrapper" class="hidden w-full bg-black"><video id="modal-video" controls playsinline class="w-full max-h-96 mx-auto"></video></div>
-                <img id="modal-img" src="" alt="" class="w-full h-72 sm:h-80 object-cover">
+                
+                <!-- Khung ảnh chính có nút mũi tên trái/phải, vuốt cảm ứng & bộ đếm -->
+                <div id="modal-img-wrapper" class="relative select-none overflow-hidden group">
+                    <img id="modal-img" src="" alt="" class="w-full h-72 sm:h-80 object-cover transition-opacity duration-200">
+                    
+                    <button type="button" id="modal-prev-img" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-brand-dark shadow-md flex items-center justify-center transition cursor-pointer" title="Ảnh trước (←)">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button type="button" id="modal-next-img" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-brand-dark shadow-md flex items-center justify-center transition cursor-pointer" title="Ảnh tiếp (→)">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                    <div id="modal-img-counter" class="hidden absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-white text-xs font-semibold">1 / 1</div>
+                </div>
+
                 <div id="modal-thumbs" class="hidden flex gap-2 p-3 bg-white border-b border-brand-dark/10 overflow-x-auto"></div>
             </div>
 
@@ -310,6 +323,8 @@ const db = getFirestore(app);
 let properties = [];
 let activeModalItem = null;
 let currentEstimatedTotal = 0;
+let currentModalImages = [];
+let currentImgIndex = 0;
 let savedIds = JSON.parse(localStorage.getItem('tdl_saved_ids') || '[]');
 let currentFilter = 'all';
 let currentSearchQuery = '';
@@ -321,6 +336,56 @@ const updateSavedBadge = () => {
     document.getElementById('saved-count-badge').textContent = savedIds.length;
 };
 updateSavedBadge();
+
+// Điều khiển chuyển ảnh trong modal chi tiết
+function updateModalImage(index) {
+    if (!currentModalImages.length) return;
+    currentImgIndex = (index + currentModalImages.length) % currentModalImages.length;
+
+    const mainImg = document.getElementById('modal-img');
+    mainImg.src = currentModalImages[currentImgIndex];
+
+    const counterEl = document.getElementById('modal-img-counter');
+    if (currentModalImages.length > 1) {
+        counterEl.textContent = `${currentImgIndex + 1} / ${currentModalImages.length}`;
+    }
+
+    const thumbs = document.querySelectorAll('#modal-thumbs .thumb-selector');
+    thumbs.forEach((img, idx) => {
+        if (idx === currentImgIndex) {
+            img.classList.replace('border-transparent', 'border-brand-accent');
+            img.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        } else {
+            img.classList.replace('border-brand-accent', 'border-transparent');
+        }
+    });
+}
+
+document.getElementById('modal-prev-img').onclick = (e) => {
+    e.stopPropagation();
+    updateModalImage(currentImgIndex - 1);
+};
+document.getElementById('modal-next-img').onclick = (e) => {
+    e.stopPropagation();
+    updateModalImage(currentImgIndex + 1);
+};
+
+// Hỗ trợ vuốt trái/phải trên điện thoại
+let touchStartX = 0;
+let touchEndX = 0;
+const imgWrapper = document.getElementById('modal-img-wrapper');
+imgWrapper.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+imgWrapper.addEventListener('touchend', (e) => {
+    if (currentModalImages.length <= 1) return;
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 40) {
+        if (diff > 0) updateModalImage(currentImgIndex + 1); // Vuốt trái -> ảnh sau
+        else updateModalImage(currentImgIndex - 1);          // Vuốt phải -> ảnh trước
+    }
+}, { passive: true });
 
 // Popup Gọi Ngay & QR Zalo
 const callModal = document.getElementById('call-modal');
@@ -559,23 +624,30 @@ function showModalWithData(item, scrollToCalc = false) {
     }
 
     const images = (item.images && item.images.length > 0) ? item.images : [item.image, item.image2, item.image3].filter(u => u && u.trim() !== '');
-    const mainImg = document.getElementById('modal-img');
-    mainImg.src = images[0] || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80';
+    currentModalImages = images.length > 0 ? images : ['https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80'];
+    currentImgIndex = 0;
 
+    const prevBtn = document.getElementById('modal-prev-img');
+    const nextBtn = document.getElementById('modal-next-img');
+    const counterEl = document.getElementById('modal-img-counter');
     const thumbsContainer = document.getElementById('modal-thumbs');
-    if (images.length > 1) {
+
+    if (currentModalImages.length > 1) {
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+        counterEl.classList.remove('hidden');
         thumbsContainer.classList.remove('hidden');
-        thumbsContainer.innerHTML = images.map((url, idx) => `<img src="${url}" class="w-16 h-12 object-cover rounded-lg cursor-pointer border-2 ${idx === 0 ? 'border-brand-accent' : 'border-transparent'} thumb-selector shrink-0">`).join('');
+        thumbsContainer.innerHTML = currentModalImages.map((url, idx) => `<img src="${url}" data-idx="${idx}" class="w-16 h-12 object-cover rounded-lg cursor-pointer border-2 ${idx === 0 ? 'border-brand-accent' : 'border-transparent'} thumb-selector shrink-0">`).join('');
         thumbsContainer.querySelectorAll('.thumb-selector').forEach(img => {
-            img.onclick = () => {
-                mainImg.src = img.src;
-                thumbsContainer.querySelectorAll('.thumb-selector').forEach(i => i.classList.replace('border-brand-accent', 'border-transparent'));
-                img.classList.replace('border-transparent', 'border-brand-accent');
-            };
+            img.onclick = () => updateModalImage(parseInt(img.dataset.idx));
         });
     } else {
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        counterEl.classList.add('hidden');
         thumbsContainer.classList.add('hidden');
     }
+    updateModalImage(0);
 
     document.getElementById('modal-location').textContent = item.location || 'TP. Thủ Đức';
     const projBadge = document.getElementById('modal-project-badge');
@@ -632,11 +704,15 @@ document.getElementById('saved-modal').onclick = (e) => {
     if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
 };
 document.addEventListener('keydown', (e) => {
+    const isDetailOpen = !document.getElementById('detail-modal').classList.contains('hidden');
     if (e.key === 'Escape') {
         closeDetailModal();
         callModal.classList.add('hidden');
         zaloModal.classList.add('hidden');
         document.getElementById('saved-modal').classList.add('hidden');
+    } else if (isDetailOpen && currentModalImages.length > 1) {
+        if (e.key === 'ArrowRight') updateModalImage(currentImgIndex + 1);
+        else if (e.key === 'ArrowLeft') updateModalImage(currentImgIndex - 1);
     }
 });
 
