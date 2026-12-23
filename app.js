@@ -115,7 +115,7 @@ document.getElementById('app').innerHTML = `
 
     <!-- Modal Chi Tiết -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-brand-dark/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div id="detail-modal-scroll" class="bg-brand-cream rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-brand-dark/10 relative">
+        <div id="detail-modal-scroll" class="bg-brand-cream rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-brand-dark/10 relative">
             <div class="sticky top-0 z-30 flex justify-end p-4 pointer-events-none h-0 overflow-visible">
                 <button id="close-detail-modal" class="pointer-events-auto w-10 h-10 rounded-full bg-white/95 text-brand-dark flex items-center justify-center shadow-lg border border-brand-dark/10 hover:bg-brand-dark hover:text-white transition cursor-pointer" title="Đóng (ESC)">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -126,8 +126,8 @@ document.getElementById('app').innerHTML = `
                 <div id="modal-video-wrapper" class="hidden w-full bg-black"><video id="modal-video" controls playsinline class="w-full max-h-96 mx-auto"></video></div>
                 
                 <!-- Khung ảnh chính có nút mũi tên trái/phải, vuốt cảm ứng & bộ đếm -->
-                <div id="modal-img-wrapper" class="relative select-none overflow-hidden group">
-                    <img id="modal-img" src="" alt="" class="w-full h-72 sm:h-80 object-cover transition-opacity duration-200">
+                <div id="modal-img-wrapper" class="relative select-none overflow-hidden group bg-black/95 flex items-center justify-center min-h-[260px] sm:min-h-[380px]">
+                    <img id="modal-img" src="" alt="" class="w-full max-h-[65vh] object-contain transition-opacity duration-200">
                     
                     <button type="button" id="modal-prev-img" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-brand-dark shadow-md flex items-center justify-center transition cursor-pointer" title="Ảnh trước (←)">
                         <i data-lucide="chevron-left" class="w-5 h-5"></i>
